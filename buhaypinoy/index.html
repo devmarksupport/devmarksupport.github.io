@@ -744,7 +744,7 @@ button.buy{background:linear-gradient(135deg,#01875f,#34a853);color:#fff;font-we
       <button id="btnHow" class="mbtn sm">❓<span>PAANO</span></button>
       <button id="btnExit" class="mbtn sm">🚪<span>EXIT</span></button>
     </div>
-    <div class="by">Gawa ng <b>DevMark</b> · v2.1.1</div>
+    <div class="by">Gawa ng <b>DevMark</b> · v2.3</div>
   </div>
 </div>
 
@@ -3258,7 +3258,7 @@ function openPauseMenu() {
     <button id="mSet">⚙️ Mga Setting</button>
     <button id="mHow">❓ Paano Laruin</button>
     <button id="mQuit" class="no">🏠 Bumalik sa Main Menu</button></div>
-    <p style="text-align:center;font-size:12px;color:#889;margin-top:12px">Buhay Pinoy v2.1.1 · Gawa ng DevMark</p>`);
+    <p style="text-align:center;font-size:12px;color:#889;margin-top:12px">Buhay Pinoy v2.3 · Gawa ng DevMark</p>`);
   $('mSave').onclick = () => { saveGame(); closeModal(); };
   $('mSet').onclick = () => { closeModal(); openSettings(); };
   $('mHow').onclick = () => { closeModal(); openHelp(); };
@@ -7076,7 +7076,7 @@ function premiumDiag(pid) {
   else if (inst !== 'com.android.vending') why = `Hindi galing sa Google Play Store ang na-install na laro (installer: ${inst || 'wala / APK'}). I-uninstall at i-install mula sa Play Store tester link.`;
   else if (d.code !== 0) why = `Error ng Google Play (code ${d.code}${d.debug ? ': ' + d.debug : ''}).`;
   else why = `Walang ibinalik na produkto ang Google Play para sa account na ito${d.missing.length ? ' (' + d.missing.join(', ') + ')' : ''}. Siguraduhing Active ang produkto at na-install mula sa Play Store ang parehong version.`;
-  openModal(`<h2>⚠️ Hindi pa mabili</h2><p>${why}</p><p class="muted" style="font-size:12px">Diagnostic: v2.1.1 · code ${d.code ?? '-'} · installer ${inst || '-'} · nakuha [${(d.got || []).join(', ')}] · kulang [${(d.missing || []).join(', ')}] · ${pid}</p><div class="btnrow"><button class="ok" onclick="closeModal()">Sige</button></div>`);
+  openModal(`<h2>⚠️ Hindi pa mabili</h2><p>${why}</p><p class="muted" style="font-size:12px">Diagnostic: v2.3 · code ${d.code ?? '-'} · installer ${inst || '-'} · nakuha [${(d.got || []).join(', ')}] · kulang [${(d.missing || []).join(', ')}] · ${pid}</p><div class="btnrow"><button class="ok" onclick="closeModal()">Sige</button></div>`);
 }
 function restorePurchases() {
   if (!billingAvailable()) { toast('Sa Google Play Store version lang ito gumagana.'); return; }
@@ -10870,6 +10870,244 @@ window.genSocial = function* (p, targetId, kind) {
     }
     yield r.value;
   }
+};
+
+
+// ===================== v2.3 ONLINE FRIENDS (Firebase: anonymous sign-in + Realtime Database) =====================
+// No Gmail sign-in: each phone gets an anonymous account. Every family has its own Friend Code (BP-XXXXXX).
+// Friends add each other by code and visit the latest snapshot of each other's house. No public lists, no chat.
+const FB = {
+  apiKey: 'AIzaSyDR3jRSjFzQv9CT2kdLy7lQmgP-9hmmoxk',
+  db: 'https://buhay-pinoy-d7500-default-rtdb.asia-southeast1.firebasedatabase.app',
+  AUTH_KEY: 'buhaypinoy_fbauth',
+  tok: null, tokExp: 0, uid: null, busy: null, lastUp: 0, status: 'idle',
+};
+
+// ---------- words that never appear in names others can see ----------
+const BAD_WORDS = ['putang', 'puta', 'tangina', 'tang ina', 'gago', 'gaga', 'ulol', 'olol', 'tarantado', 'leche', 'pakyu', 'pakshet', 'bwisit', 'kantot', 'kantutan', 'iyot', 'jakol', 'titi', 'burat', 'puke', 'pekpek', 'bilat', 'tamod', 'suso', 'bobo', 'tanga', 'inutil', 'fuck', 'fck', 'shit', 'bitch', 'dick', 'pussy', 'cock', 'cunt', 'nigger', 'nigga', 'faggot', 'whore', 'slut', 'porn', 'sex', 'rape'];
+function cleanName(s, max) {
+  let t = String(s == null ? '' : s).replace(/[<>&"'`\\]/g, '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, max || 18);
+  const flat = t.toLowerCase().replace(/[^a-z]/g, '').replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's');
+  if (BAD_WORDS.some(w => flat.includes(w.replace(/\s/g, '')))) return '***';
+  return t || '???';
+}
+// ---------- anonymous account (REST, no SDK needed) ----------
+function fbSaved() { try { return JSON.parse(localStorage.getItem(FB.AUTH_KEY) || 'null'); } catch (e) { return null; } }
+function fbStore(o) { try { localStorage.setItem(FB.AUTH_KEY, JSON.stringify(o)); } catch (e) { } }
+async function fbPost(url, body, form) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' }, body: form ? body : JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error((j.error && (j.error.message || j.error)) || ('http ' + r.status)); e.status = r.status; throw e; }
+    return j;
+  } finally { clearTimeout(tm); }
+}
+async function fbToken() {
+  if (FB.tok && Date.now() < FB.tokExp - 60000) return FB.tok;
+  if (FB.busy) return FB.busy;
+  FB.busy = (async () => {
+    const saved = fbSaved();
+    let j;
+    if (saved && saved.refresh) {
+      try {
+        j = await fbPost(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`, `grant_type=refresh_token&refresh_token=${encodeURIComponent(saved.refresh)}`, true);
+        FB.tok = j.id_token; FB.uid = j.user_id; FB.tokExp = Date.now() + (+j.expires_in || 3600) * 1000;
+        fbStore({ uid: FB.uid, refresh: j.refresh_token });
+        return FB.tok;
+      } catch (e) { if (e.status !== 400) throw e; }    // refresh token no longer valid → new anonymous account
+    }
+    j = await fbPost(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.apiKey}`, { returnSecureToken: true });
+    FB.tok = j.idToken; FB.uid = j.localId; FB.tokExp = Date.now() + (+j.expiresIn || 3600) * 1000;
+    fbStore({ uid: FB.uid, refresh: j.refreshToken });
+    return FB.tok;
+  })();
+  try { return await FB.busy; } finally { FB.busy = null; }
+}
+async function fbDb(path, method, body) {
+  const t = await fbToken();
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch(`${FB.db}/${path}.json?auth=${encodeURIComponent(t)}`, { method: method || 'GET', signal: ctl.signal, headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined, body: body !== undefined ? JSON.stringify(body) : undefined });
+    if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; }
+    return await r.json();
+  } finally { clearTimeout(tm); }
+}
+// ---------- my Friend Code: claimed once in the database so nobody else can take it ----------
+function newCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 6; i++) c += A[(Math.random() * A.length) | 0]; return 'BP-' + c; }
+async function claimMyCode() {
+  await fbToken();
+  for (let tries = 0; tries < 5; tries++) {
+    const code = myCode();
+    if (S.codeClaimed === code + ':' + FB.uid) return code;
+    const owner = await fbDb('codes/' + code);
+    if (owner === FB.uid) { S.codeClaimed = code + ':' + FB.uid; return code; }
+    if (owner == null) {
+      try { await fbDb('codes/' + code, 'PUT', FB.uid); S.codeClaimed = code + ':' + FB.uid; saveGame(true); return code; }
+      catch (e) { if (e.status !== 401 && e.status !== 403) throw e; }
+    }
+    S.myCode = newCode();                       // taken by someone else: pick another
+  }
+  throw new Error('nocode');
+}
+// ---------- upload / download houses ----------
+function cleanHouse(d) {
+  // everything that comes from someone else is checked and cleaned before the game uses it
+  if (!d || typeof d !== 'object' || !d.lot || !Array.isArray(d.sims)) throw new Error('bad');
+  const L = d.lot;
+  return {
+    v: 1, code: /^BP-[A-Z0-9]{6}$/.test(d.code) ? d.code : null, family: cleanName(d.family, 18), owner: cleanName(d.owner, 14), t: +d.t || 0,
+    sims: d.sims.slice(0, 6).map(s => ({ name: cleanName(s && s.name, 14), look: (s && typeof s.look === 'object') ? s.look : randomLook(), trait: s && TRAITS[s.trait] ? s.trait : 'masayahin' })),
+    lot: {
+      objs: (Array.isArray(L.objs) ? L.objs : []).slice(0, 400).filter(it => Array.isArray(it) && OBJ[it[0]]).map(it => [it[0], it[1] | 0, it[2] | 0, it[3] | 0]),
+      walls: (L.walls && typeof L.walls === 'object') ? L.walls : {}, floors: (L.floors && typeof L.floors === 'object') ? L.floors : {},
+      wallColor: typeof L.wallColor === 'string' && /^#[0-9a-f]{3,8}$/i.test(L.wallColor) ? L.wallColor : WALLCOLS[0],
+      wallCol: (L.wallCol && typeof L.wallCol === 'object') ? L.wallCol : {}, floorCol: (L.floorCol && typeof L.floorCol === 'object') ? L.floorCol : {},
+    },
+  };
+}
+async function uploadMyHouse() {
+  const code = await claimMyCode();
+  const d = houseData(); d.code = code; d.family = cleanName(d.family, 18); d.owner = cleanName(d.owner, 14);
+  d.sims = d.sims.map(s => Object.assign({}, s, { name: cleanName(s.name, 14) }));
+  const data = JSON.stringify(d);
+  if (data.length > 390000) throw new Error('toobig');
+  await fbDb(`houses/${FB.uid}/${code}`, 'PUT', { family: d.family, updated: Date.now(), data });
+  FB.lastUp = Date.now(); S.onlineOn = true;
+  return code;
+}
+async function downloadHouse(code) {
+  code = code.toUpperCase();
+  const uid = await fbDb('codes/' + code);
+  if (!uid) throw new Error('notfound');
+  const rec = await fbDb(`houses/${uid}/${code}`);
+  if (!rec || typeof rec.data !== 'string') throw new Error('notfound');
+  const d = cleanHouse(JSON.parse(rec.data)); d.code = code; d.uid = uid;
+  return d;
+}
+async function reportHouse(f, reason) {
+  const uid = f.uid || await fbDb('codes/' + f.code);
+  if (!uid) throw new Error('notfound');
+  await fbToken();
+  await fbDb(`reports/${uid}/${FB.uid}`, 'PUT', { code: f.code, reason: String(reason).slice(0, 60), t: Date.now() });
+}
+// keep my house up to date online (at most every 5 minutes, only once the player has gone online)
+const _saveGameOnline = saveGame;
+window.saveGame = function (quiet) {
+  const r = _saveGameOnline.apply(this, arguments);
+  if (S && S.onlineOn && !S.visit && G.mode !== 'title' && Date.now() - FB.lastUp > 5 * 60 * 1000 && navigator.onLine !== false) {
+    FB.lastUp = Date.now(); uploadMyHouse().catch(() => { });
+  }
+  return r;
+};
+function onlineErrText(e) {
+  const m = String(e && e.message || e);
+  if (/ADMIN_ONLY_OPERATION|OPERATION_NOT_ALLOWED/.test(m)) return 'Hindi pa naka-on ang online sa server ng laro. Subukan ulit mamaya.';
+  if (m === 'notfound') return 'Walang nahanap na bahay sa code na iyan. Siguraduhing tama ang code at naka-share na ng kaibigan mo ang bahay nila.';
+  if (m === 'toobig') return 'Masyadong malaki ang bahay para i-upload.';
+  if (/abort|Failed to fetch|NetworkError|network/i.test(m)) return 'Walang internet o mahina ang signal. Subukan ulit.';
+  return 'May problema sa online (' + m.slice(0, 40) + '). Subukan ulit.';
+}
+
+// ---------- the Friends screen ----------
+window.openFriends = function (msg) {
+  S.friends = S.friends || []; S.blocked = S.blocked || [];
+  const code = myCode();
+  const list = S.friends.map((f, i) => `<div class="jobcard"><span class="ic">${f.online ? '🌐' : '🏠'}</span><div class="tx"><b>Pamilya ${esc(cleanName(f.family, 18))}</b><br><small>${f.owner ? 'Ni ' + esc(cleanName(f.owner, 14)) + ' · ' : ''}${f.code ? esc(f.code) : 'House Code'}${f.data ? ' · ' + f.data.sims.length + ' tao' : ''}</small></div>
+      <button class="ok mini" data-visit="${i}">Bisitahin</button><button class="mini" data-more="${i}" title="Iba pa">⋯</button></div>`).join('') || '<p style="font-size:13px;color:#667">Wala ka pang kaibigan. Ibigay ang Friend Code mo, o i-paste ang code nila sa itaas!</p>';
+  openModal(`<h2>👥 Mga Kaibigan</h2>
+    ${msg ? `<p style="background:#e6f4ea;padding:8px;border-radius:10px;font-size:13px">${msg}</p>` : ''}
+    <div class="jobcard" style="align-items:center"><span class="ic">🆔</span><div class="tx"><small>Ang Friend Code ng Pamilya ${esc(S.family)}</small><br><b style="font-size:22px;letter-spacing:2px">${code}</b><br><small id="onStat">${S.onlineOn ? '🟢 Online — nakikita ng mga kaibigan ang bahay mo' : '⚪ Pindutin ang I-share para maging online ang bahay mo'}</small></div>
+      <button class="ok mini" id="btnShareCode">📤 I-share</button></div>
+    <h3>➕ Add Friend</h3>
+    <p style="font-size:12px;color:#556;margin:0 0 6px">I-type ang Friend Code ng kaibigan mo (hal. BP-4K7Q2M). Gumagana pa rin ang mahabang House Code (BPH…) kahit walang internet.</p>
+    <div style="display:flex;gap:6px"><textarea id="friendInput" rows="1" placeholder="BP-XXXXXX" style="flex:1;border-radius:10px;border:2px solid #d6dbe6;padding:8px;font-family:inherit;font-size:16px;text-transform:uppercase;user-select:text;-webkit-user-select:text"></textarea><button class="ok" id="btnAddFriend">Add</button></div>
+    <h3>🏘️ Listahan ng Kaibigan</h3>${list}
+    <p style="font-size:11px;color:#889;margin-top:10px">Ang nakikita ng kaibigan mo: pangalan ng pamilya, mga tao at itsura ng bahay mo. Walang chat at walang public na listahan. <a href="#" id="lnkOffline">Gumawa ng offline House Code</a></p>`);
+  const setStat = t => { const s = $('onStat'); if (s) s.textContent = t; };
+  $('btnShareCode').onclick = async () => {
+    const b = $('btnShareCode'); b.disabled = true; setStat('⏳ Ina-upload ang bahay mo…');
+    try {
+      const c = await uploadMyHouse(); saveGame(true);
+      setStat('🟢 Online — nakikita ng mga kaibigan ang bahay mo');
+      shareText(`Bisitahin mo ang bahay ng Pamilya ${S.family} sa Buhay Pinoy! 🏠 Friend Code: ${c}`);
+    } catch (e) { console.warn(e); setStat('🔴 ' + onlineErrText(e)); }
+    b.disabled = false;
+  };
+  $('lnkOffline').onclick = async ev => {
+    ev.preventDefault();
+    const hc = await encodeHouse(houseData()); closeModal();
+    openModal(`<h2>📤 House Code ng Pamilya ${esc(S.family)}</h2><p style="font-size:13px">Para sa walang internet: i-copy ito at i-send sa kaibigan. I-paste nila ito sa <b>Mga Kaibigan → Add Friend</b>.</p>
+      <textarea id="codeOut" rows="6" style="width:100%;font-size:11px;border-radius:10px;padding:6px;user-select:text;-webkit-user-select:text" readonly>${hc}</textarea>
+      <p><button class="ok" id="btnCopyCode">📋 Kopyahin</button> <button id="btnSendCode">📨 I-send</button> <button id="btnBackFr">⬅ Bumalik</button></p>`);
+    $('btnCopyCode').onclick = () => { copyText(hc); toast('📋 Nakopya ang House Code!', 'good'); };
+    $('btnSendCode').onclick = () => shareText(`Bisitahin mo ang bahay namin sa Buhay Pinoy! 🏠 I-paste ito sa Add Friend:\n${hc}`);
+    $('btnBackFr').onclick = () => { closeModal(); openFriends(); };
+  };
+  $('btnAddFriend').onclick = async () => {
+    const v = $('friendInput').value.trim(); if (!v) return;
+    const b = $('btnAddFriend'); b.disabled = true;
+    try {
+      let d, online = false;
+      if (/BPH[01]\./.test(v)) d = cleanHouse(await decodeHouse(v));
+      else {
+        const m = v.toUpperCase().replace(/\s/g, '').match(/BP-?([A-Z0-9]{6})/);
+        if (!m) { toast('Hindi valid ang code. Ganito dapat: BP-4K7Q2M', 'bad'); b.disabled = false; return; }
+        const c = 'BP-' + m[1];
+        if (c === myCode()) { toast('Iyan ang sarili mong Friend Code! 😄'); b.disabled = false; return; }
+        if (S.blocked.includes(c)) { toast('Naka-block ang code na iyan.', 'bad'); b.disabled = false; return; }
+        toast('⏳ Hinahanap ang bahay…');
+        d = await downloadHouse(c); online = true;
+      }
+      if (d.code && d.code === myCode()) { toast('Iyan ang sarili mong bahay! 😄'); b.disabled = false; return; }
+      const key = d.code || ('local' + d.family);
+      const ex = S.friends.findIndex(f => (f.code || 'local' + f.family) === key);
+      const rec = { code: d.code, uid: d.uid || null, family: d.family, owner: d.owner, data: d, online };
+      if (ex >= 0) S.friends[ex] = rec; else S.friends.push(rec);
+      sfx('promo'); saveGame(true);
+      closeModal(); openFriends(`🎉 Naidagdag ang Pamilya ${esc(d.family)} sa mga kaibigan mo!`);
+    } catch (e) { console.warn(e); toast(/bad|JSON|Unexpected/.test(String(e.message)) ? 'Hindi mabasa ang code. Siguraduhing buo ang na-paste.' : onlineErrText(e), 'bad'); b.disabled = false; }
+  };
+  document.querySelectorAll('[data-visit]').forEach(b => b.onclick = async () => {
+    const f = S.friends[+b.dataset.visit]; b.disabled = true;
+    if (f.online && f.code) { try { f.data = await downloadHouse(f.code); f.family = f.data.family; f.owner = f.data.owner; f.uid = f.data.uid; } catch (e) { toast('Hindi ma-update mula online — gagamitin ang huling kopya.'); } }
+    closeModal(); visitFriend(f);
+  });
+  document.querySelectorAll('[data-more]').forEach(b => b.onclick = () => friendMenu(+b.dataset.more));
+};
+function friendMenu(i) {
+  const f = S.friends[i]; if (!f) return;
+  openModal(`<h2>Pamilya ${esc(cleanName(f.family, 18))}</h2><p style="font-size:13px">${f.code ? esc(f.code) : 'House Code'}</p>
+    <div class="btnrow" style="flex-direction:column;align-items:stretch;gap:8px">
+      ${f.online ? '<button id="frReport">⚠️ I-report (bastos na pangalan o bahay)</button>' : ''}
+      <button class="no" id="frBlock">🚫 I-block at alisin</button>
+      <button id="frRemove">🗑 Alisin lang sa listahan</button>
+      <button id="frBack">⬅ Bumalik</button></div>`);
+  const remove = () => { S.friends.splice(i, 1); saveGame(true); };
+  if ($('frReport')) $('frReport').onclick = () => {
+    openModal(`<h2>⚠️ I-report ang Pamilya ${esc(cleanName(f.family, 18))}</h2><p style="font-size:13px">Bakit? Ipapadala ito sa DevMark para masuri, at iba-block na rin sila sa iyo.</p>
+      <div class="btnrow" style="flex-direction:column;align-items:stretch;gap:8px">
+        <button data-r="Bastos na pangalan">Bastos o hindi angkop na pangalan</button>
+        <button data-r="Hindi angkop na bahay">Hindi angkop ang itsura ng bahay</button>
+        <button data-r="Iba pa">Iba pa</button>
+        <button id="rpBack">⬅ Bumalik</button></div>`);
+    document.querySelectorAll('[data-r]').forEach(x => x.onclick = async () => {
+      try { await reportHouse(f, x.dataset.r); toast('Salamat! Naipadala ang report.', 'good'); }
+      catch (e) { toast(e.status === 401 || e.status === 403 ? 'Nai-report mo na sila dati.' : onlineErrText(e), 'info'); }
+      if (f.code && !S.blocked.includes(f.code)) S.blocked.push(f.code);
+      remove(); closeModal(); openFriends('Na-report at na-block ang pamilyang iyon.');
+    });
+    $('rpBack').onclick = () => { closeModal(); friendMenu(i); };
+  };
+  $('frBlock').onclick = () => { if (f.code && !S.blocked.includes(f.code)) S.blocked.push(f.code); remove(); closeModal(); openFriends('Na-block. Hindi na sila maidadagdag ulit.'); };
+  $('frRemove').onclick = () => { remove(); closeModal(); openFriends(); };
+  $('frBack').onclick = () => { closeModal(); openFriends(); };
+}
+// visiting uses cleaned names too (for friends added before this version)
+const _visitFriendOnline = visitFriend;
+window.visitFriend = function (f) {
+  try { if (f && f.data) f.data = cleanHouse(f.data); } catch (e) { toast('Sira ang data ng bahay na ito.', 'bad'); return; }
+  return _visitFriendOnline(f);
 };
 
 </script>
