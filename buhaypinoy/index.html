@@ -744,7 +744,7 @@ button.buy{background:linear-gradient(135deg,#01875f,#34a853);color:#fff;font-we
       <button id="btnHow" class="mbtn sm">❓<span>PAANO</span></button>
       <button id="btnExit" class="mbtn sm">🚪<span>EXIT</span></button>
     </div>
-    <div class="by">Gawa ng <b>DevMark</b> · v2.3</div>
+    <div class="by">Gawa ng <b>DevMark</b> · v2.4</div>
   </div>
 </div>
 
@@ -3258,7 +3258,7 @@ function openPauseMenu() {
     <button id="mSet">⚙️ Mga Setting</button>
     <button id="mHow">❓ Paano Laruin</button>
     <button id="mQuit" class="no">🏠 Bumalik sa Main Menu</button></div>
-    <p style="text-align:center;font-size:12px;color:#889;margin-top:12px">Buhay Pinoy v2.3 · Gawa ng DevMark</p>`);
+    <p style="text-align:center;font-size:12px;color:#889;margin-top:12px">Buhay Pinoy v2.4 · Gawa ng DevMark</p>`);
   $('mSave').onclick = () => { saveGame(); closeModal(); };
   $('mSet').onclick = () => { closeModal(); openSettings(); };
   $('mHow').onclick = () => { closeModal(); openHelp(); };
@@ -7016,7 +7016,7 @@ window.onBillingEvent = function (json) {
   let e; try { e = typeof json === 'string' ? JSON.parse(json) : json; } catch (x) { return; }
   const pids = PREMIUM_LIST.map(id => LOTS[id].product);
   switch (e.type) {
-    case 'ready': PREM.state = 'ready'; window.AndroidBilling.queryProducts(JSON.stringify(pids)); break;
+    case 'ready': PREM.state = 'ready'; window.AndroidBilling.queryProducts(JSON.stringify(pids.concat(COIN_IDS))); break;
     case 'unavailable': PREM.state = 'unavailable'; PREM.busy = null; refreshPremiumUI(); break;
     case 'products':
       PREM.loaded = PREM.loaded || {}; PREM.diag = { code: e.code, debug: e.debug || '', installer: e.installer || '', missing: e.missing || [], got: (e.items || []).map(p => p.id) };
@@ -7063,7 +7063,7 @@ function buyPremium(lotId) {
     openModal(`<h2>🛒 Premium na Bahay</h2><p>Ang pagbili gamit ang totoong pera ay gumagana lang sa bersyon ng Buhay Pinoy na na-install mula sa <b>Google Play Store</b>.</p><div class="btnrow"><button class="ok" onclick="closeModal()">Sige</button></div>`); return;
   }
   if (PREM.state !== 'ready') { toast('Kumokonekta pa sa Google Play… subukan ulit.'); initBilling(); return; }
-  if (!(PREM.loaded && PREM.loaded[pid])) { premiumDiag(pid); try { window.AndroidBilling.queryProducts(JSON.stringify(PREMIUM_LIST.map(id => LOTS[id].product))); } catch (e) { } return; }
+  if (!(PREM.loaded && PREM.loaded[pid])) { premiumDiag(pid); try { window.AndroidBilling.queryProducts(JSON.stringify(PREMIUM_LIST.map(id => LOTS[id].product).concat(COIN_IDS))); } catch (e) { } return; }
   PREM.busy = pid; refreshPremiumUI();
   try { window.AndroidBilling.buy(pid); } catch (e) { PREM.busy = null; toast('Hindi mabuksan ang Google Play.', 'bad'); }
 }
@@ -7076,7 +7076,7 @@ function premiumDiag(pid) {
   else if (inst !== 'com.android.vending') why = `Hindi galing sa Google Play Store ang na-install na laro (installer: ${inst || 'wala / APK'}). I-uninstall at i-install mula sa Play Store tester link.`;
   else if (d.code !== 0) why = `Error ng Google Play (code ${d.code}${d.debug ? ': ' + d.debug : ''}).`;
   else why = `Walang ibinalik na produkto ang Google Play para sa account na ito${d.missing.length ? ' (' + d.missing.join(', ') + ')' : ''}. Siguraduhing Active ang produkto at na-install mula sa Play Store ang parehong version.`;
-  openModal(`<h2>⚠️ Hindi pa mabili</h2><p>${why}</p><p class="muted" style="font-size:12px">Diagnostic: v2.3 · code ${d.code ?? '-'} · installer ${inst || '-'} · nakuha [${(d.got || []).join(', ')}] · kulang [${(d.missing || []).join(', ')}] · ${pid}</p><div class="btnrow"><button class="ok" onclick="closeModal()">Sige</button></div>`);
+  openModal(`<h2>⚠️ Hindi pa mabili</h2><p>${why}</p><p class="muted" style="font-size:12px">Diagnostic: v2.4 · code ${d.code ?? '-'} · installer ${inst || '-'} · nakuha [${(d.got || []).join(', ')}] · kulang [${(d.missing || []).join(', ')}] · ${pid}</p><div class="btnrow"><button class="ok" onclick="closeModal()">Sige</button></div>`);
 }
 function restorePurchases() {
   if (!billingAvailable()) { toast('Sa Google Play Store version lang ito gumagana.'); return; }
@@ -9435,17 +9435,17 @@ const FOOD = {
   itlog: { name: 'Itlog', icon: '🥚', unit: 'piraso', buy: 9, sell: 8, kind: 'itlog' },
 };
 const CROPS = {
-  mais: { days: 3, seed: 30, yield: 4 },
-  talong: { days: 2, seed: 25, yield: 4 },
-  sitaw: { days: 2, seed: 20, yield: 5 },
-  kamatis: { days: 2, seed: 20, yield: 6 },
+  mais: { days: 3, hrs: 4, seed: 30, yield: 4 },
+  talong: { days: 2, hrs: 3, seed: 25, yield: 4 },
+  sitaw: { days: 2, hrs: 2, seed: 20, yield: 5 },
+  kamatis: { days: 2, hrs: 3, seed: 20, yield: 6 },
 };
 const ANIMALS = {
-  manok: { name: '3 Sisiw', one: 'Sisiw', adult: 'Manok', icon: '🐔', pen: 'kulungan_manok', buy: 180, buyN: 3, feed: 5, days: 4, meat: 'manok', kg: 2, max: 6, eggs: 2 },
+  manok: { name: '3 Sisiw', one: 'Sisiw', adult: 'Manok', icon: '🐔', pen: 'kulungan_manok', buy: 180, buyN: 3, feed: 5, days: 4, meat: 'manok', kg: 2, max: 6, eggs: 2, layDays: 1 },
   baboy: { name: 'Biik', one: 'Biik', adult: 'Baboy', icon: '🐖', pen: 'kulungan_baboy', buy: 1500, buyN: 1, feed: 60, days: 6, meat: 'baboy', kg: 10, max: 4, breed: true },
   kambing: { name: 'Batang Kambing', one: 'Batang Kambing', adult: 'Kambing', icon: '🐐', pen: 'kulungan_kambing', buy: 1100, buyN: 1, feed: 40, days: 5, meat: 'kambing', kg: 7, max: 4, breed: true },
 };
-const PREG_DAYS = 3;
+const PREG_DAYS = 2;
 const PEN_KIND = { kulungan_manok: 'manok', kulungan_baboy: 'baboy', kulungan_kambing: 'kambing' };
 // every pen keeps a list of animals (older saves had one "animal" per pen)
 function herd(o) {
@@ -9690,8 +9690,9 @@ function penActions(kind) {
       const H_ = herd(o); if (H_.length + A_.buyN > A_.max) return;
       if (!spend(A_.buy, p)) { toast('Kulang ang pera.', 'bad'); return; }
       for (let i = 0; i < A_.buyN; i++) H_.push({ age: 0 });
+      if (A_.breed && H_.length >= 2 && H_.length < A_.max && !o.data.preg) o.data.preg = PREG_DAYS;
       o.data.fed = true; farmRefresh(o);
-      const tip = A_.eggs ? ` Kapag malaki na (${A_.days} araw na pinakain), ${A_.eggs} itlog bawat manok araw-araw.` : A_.breed ? (H_.length >= 2 ? ` May kapareha na! Kapag parehong malaki na, manganganak sila ng isa kada ${PREG_DAYS} araw.` : ` Bumili pa ng isa para may kapareha — manganganak sila kapag parehong malaki na.`) : '';
+      const tip = A_.eggs ? ` Pagkalipas ng 1 araw na pinakain, ${A_.eggs} itlog bawat manok araw-araw.` : A_.breed ? (H_.length >= 2 ? ` May kapareha na! Manganganak sila ng isa kada ${PREG_DAYS} araw basta pinapakain.` : ` Bumili pa ng isa para may kapareha — manganganak sila kada ${PREG_DAYS} araw.`) : '';
       toast(`${A_.icon} May ${A_.name} ka na! Pakainin araw-araw.${tip}`, 'good');
     }, { show: (p, o) => herd(o).length + A_.buyN <= A_.max }),
     farmAct(`Pakainin ang lahat`, '🌾', 6, (p, o) => {
@@ -9709,7 +9710,7 @@ function penActions(kind) {
       const H_ = herd(o), ad = adults(o); if (!ad.length) return;
       const oldest = ad.reduce((a, b) => (b.age > a.age ? b : a));
       H_.splice(H_.indexOf(oldest), 1);
-      if (A_.breed && adults(o).length < 2) o.data.preg = null;          // no more pair, no more babies on the way
+      if (A_.breed && H_.length < 2) o.data.preg = null;          // no more pair, no more babies on the way
       pAdd(A_.meat, A_.kg); farmRefresh(o); sfx('coin');
       floatText(p.x, p.z, `+${A_.kg} kg ${FOOD[A_.meat].icon}`, '#2fbf71');
       toast(`${FOOD[A_.meat].icon} ${A_.kg} kilo ng ${FOOD[A_.meat].name} — nasa 🧺 Paminggalan. Iluto o ibenta sa pwesto mo sa Talipapa (₱${FOOD[A_.meat].sell}/kilo).`, 'good');
@@ -9718,8 +9719,8 @@ function penActions(kind) {
       const H_ = herd(o), ad = adults(o).length, young = H_.length - ad;
       let msg = `${A_.icon} ${A_.adult}: ${H_.length}/${A_.max} (${ad} malaki, ${young} bata)`;
       if (young) msg += ` · lumalaki: ${H_.filter(a => a.age < A_.days).map(a => `${a.age}/${A_.days}`).join(', ')} araw`;
-      if (A_.breed) msg += o.data.preg ? ` · 💕 Buntis! Manganganak sa loob ng ${o.data.preg} araw` : ad >= 2 ? ' · 💕 May kapareha — magbubuntis bukas' : ' · Kailangan ng 2 malaking kapareha para manganak';
-      if (A_.eggs) msg += ad ? ` · ${ad * A_.eggs} itlog bawat araw` : ' · mangingitlog kapag malaki na';
+      if (A_.breed) msg += o.data.preg ? ` · 💕 Buntis! Manganganak sa loob ng ${o.data.preg} araw` : H_.length >= A_.max ? ' · Puno na ang kulungan' : H_.length >= 2 ? ' · 💕 May kapareha — magbubuntis bukas' : ' · Kailangan ng kapareha para manganak';
+      if (A_.eggs) { const lay = H_.filter(a => a.age >= (A_.layDays || A_.days)).length; msg += lay ? ` · ${lay * A_.eggs} itlog bawat araw` : ' · mangingitlog bukas'; }
       msg += o.data.fed ? ' · busog ngayong araw' : ' · GUTOM — pakainin!';
       toast(msg, 'info');
     }, { show: (p, o) => herd(o).length > 0 }),
@@ -9808,20 +9809,16 @@ function farmDaily() {
   let ready = 0, hungry = [], eggs = 0, born = [];
   for (const o of farmObjsAll()) {
     const d = o.data; if (!d) continue;
-    if (o.type === 'taniman' && d.crop && (d.g || 0) < 1) {
-      d.g = Math.min(1, (d.g || 0) + (d.wet ? 1 : 0.5) / CROPS[d.crop].days); d.wet = false;
-      if (d.g >= 1) ready++;
-    }
     const kind = PEN_KIND[o.type];
     if (kind && herd(o).length) {
       const A_ = ANIMALS[kind], H_ = herd(o);
       if (d.fed) {
         for (const a of H_) { const was = a.age < A_.days; a.age++; if (was && a.age >= A_.days) ready++; }
-        const ad = adults(o).length;
+        const ad = A_.eggs ? H_.filter(a => a.age >= (A_.layDays || A_.days)).length : 0;
         if (A_.eggs && ad) { d.eggs = Math.min(40, (d.eggs || 0) + ad * A_.eggs); eggs += ad * A_.eggs; }
         if (A_.breed) {
-          if (d.preg) { d.preg--; if (d.preg <= 0) { d.preg = null; if (H_.length < A_.max) { H_.push({ age: 0 }); born.push(A_.one); } } }
-          else if (ad >= 2 && H_.length < A_.max) d.preg = PREG_DAYS;
+          if (d.preg) { d.preg--; if (d.preg <= 0) { d.preg = null; if (H_.length < A_.max) { H_.push({ age: 0 }); born.push(A_.one); } if (H_.length >= 2 && H_.length < A_.max) d.preg = PREG_DAYS; } }
+          else if (H_.length >= 2 && H_.length < A_.max) d.preg = PREG_DAYS - 1;
         }
       } else hungry.push(A_.adult);
       d.fed = false;
@@ -11109,6 +11106,522 @@ window.visitFriend = function (f) {
   try { if (f && f.data) f.data = cleanHouse(f.data); } catch (e) { toast('Sira ang data ng bahay na ito.', 'bad'); return; }
   return _visitFriendOnline(f);
 };
+
+
+// ===================== v2.4: BUKID — oras lang ang tubo ng tanim, animation ng paglaki, i-drag para magtanim/umani/magdilig =====================
+(function () {
+  const WET_MIN = 180;                      // a watered plot stays wet for 3 game hours (wet = full speed, dry = half speed)
+  const STAGES = 8;                         // the plant visibly grows in 8 steps
+  const stageOf = g => (g >= 1 ? STAGES : Math.floor(g * STAGES));
+  const wetNow = d => (d.wetUntil || 0) > absMin();
+  const plotAt = (tx, tz) => S.objs.find(o => o.type === 'taniman' && o.x === tx && o.z === tz);
+  const ctr = o => objCenter(o);
+
+  // ---------- growth animation ----------
+  function popPlot(o, ready) {
+    const fx = o.mesh && o.mesh.userData.fx; if (!fx) return;
+    fx.userData.pop = 0;
+    if (G.quality === 'low') return;
+    const c = ctr(o), n0 = LIFE.parts.length;
+    emit(c.x, 0.35, c.z, 'spark', ready ? 7 : 3);
+    if (!ready) for (let i = n0; i < LIFE.parts.length; i++) LIFE.parts[i].m.material.color.set('#7fd36a');
+  }
+  const easeOutBack = k => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+  function animPlots(dt) {
+    const t = LIFE.t;
+    for (const o of S.objs) {
+      if (o.type !== 'taniman' || !o.mesh) continue;
+      const fx = o.mesh.userData.fx; if (!fx) continue;
+      const d = o.data || {};
+      let s = 1;
+      if (fx.userData.pop !== undefined) {
+        fx.userData.pop += dt / 0.55;
+        const k = Math.min(1, fx.userData.pop); s = 0.5 + 0.5 * easeOutBack(k);
+        if (k >= 1) delete fx.userData.pop;
+      }
+      fx.scale.set(0.92 + 0.08 * s, s, 0.92 + 0.08 * s);
+      if (d.crop) {
+        const a = 0.02 + 0.03 * Math.min(1, d.g || 0), ph = o.x * 0.9 + o.z * 1.7;
+        fx.rotation.z = Math.sin(t * 1.7 + ph) * a; fx.rotation.x = Math.sin(t * 1.3 + ph * 0.6) * a * 0.6;
+      } else { fx.rotation.z = 0; fx.rotation.x = 0; }
+    }
+  }
+
+  // ---------- hourly growth (game time; 1 game hour ≈ 1 real minute at ▶) ----------
+  function farmStep(mins) {
+    if (!farmOwned()) return;
+    let newly = 0;
+    for (const o of farmObjsAll()) {
+      if (o.type !== 'taniman') continue;
+      const d = o.data; if (!d || !d.crop) continue;
+      if (d.wet && !d.wetUntil) d.wetUntil = absMin() + WET_MIN;           // older saves
+      const wasWet = !!d.wet, before = stageOf(d.g || 0);
+      if ((d.g || 0) < 1) {
+        d.g = Math.min(1, (d.g || 0) + mins / (CROPS[d.crop].hrs * 60) * (wetNow(d) ? 1 : 0.5));
+        if (d.g >= 1) newly++;
+      }
+      d.wet = wetNow(d);
+      if (atFarm() && o.mesh && (stageOf(d.g) !== before || wasWet !== d.wet)) { farmRefresh(o); if (stageOf(d.g) !== before) popPlot(o, d.g >= 1); }
+    }
+    if (newly) { toast(`🌾 ${newly} taniman ang handa nang anihin sa bukid!`, 'good'); if (atFarm()) sfx('level'); }
+  }
+  let _acc = 0;
+  const _tick = tickMinute;
+  window.tickMinute = function () {
+    const r = _tick.apply(this, arguments);
+    if (S && ++_acc >= 3) { try { farmStep(_acc); } catch (e) { console.warn('farm step', e); } _acc = 0; }
+    return r;
+  };
+
+  // ---------- single-plot actions (used by tap and by drag) ----------
+  function plantPlot(o, k, who) {
+    const d = o.data || (o.data = {}); if (d.crop) return 0;
+    const c = CROPS[k]; if (!spend(c.seed, who)) return -1;
+    d.crop = k; d.g = 0; d.wetUntil = absMin() + WET_MIN; d.wet = true;
+    farmRefresh(o); popPlot(o, false); return 1;
+  }
+  function waterPlot(o) {
+    const d = o.data || {}; if (!d.crop || (d.g || 0) >= 1 || wetNow(d)) return 0;
+    d.wetUntil = absMin() + WET_MIN; d.wet = true; farmRefresh(o);
+    if (G.quality !== 'low') { const c = ctr(o); emit(c.x, 0.5, c.z, 'water', 4); }
+    return 1;
+  }
+  function harvestPlot(o) {
+    const d = o.data || {}; const k = d.crop; if (!k || (d.g || 0) < 1) return 0;
+    const n = CROPS[k].yield + (Math.random() < 0.35 ? 1 : 0);
+    pAdd(k, n); d.crop = null; d.g = 0; d.wet = false; d.wetUntil = 0; farmRefresh(o); popPlot(o, true);
+    const c = ctr(o); floatText(c.x, c.z, `+${n} ${FOOD[k].icon}`, '#2fbf71'); taskEvent('harvest');
+    return n;
+  }
+
+  OBJ.taniman.actions = [
+    ...Object.entries(CROPS).map(([k, c]) => farmAct(`Magtanim: ${FOOD[k].name} (₱${c.seed} binhi · ${c.hrs} oras)`, FOOD[k].icon, 4, (p, o) => {
+      const r = plantPlot(o, k, p);
+      if (r < 0) { toast('Kulang ang pera para sa binhi.', 'bad'); return; }
+      if (r) { say(p, '🌱', 2); toast(`🌱 Natanim ang ${FOOD[k].name}! Aanihin sa loob ng ${c.hrs} oras (mas mabagal kapag tuyo ang lupa). Tip: pindutin ang ${FOOD[k].icon} sa itaas at i-drag para taniman lahat.`, 'good'); }
+    }, { show: (p, o) => !(o.data && o.data.crop) })),
+    farmAct('Diligan', '💧', 3, (p, o) => { if (waterPlot(o)) say(p, '💧', 2); }, { show: (p, o) => !!(o.data && o.data.crop) && (o.data.g || 0) < 1 && !wetNow(o.data) }),
+    farmAct('Anihin', '🧺', 3, (p, o) => {
+      const k = o.data.crop, n = harvestPlot(o); if (!n) return;
+      sfx('coin'); toast(`🧺 Naani: ${n} ${FOOD[k].unit} ng ${FOOD[k].name}. Nasa 🧺 Paminggalan na — iluto o ibenta sa Talipapa.`, 'good');
+    }, { show: (p, o) => !!(o.data && o.data.crop) && (o.data.g || 0) >= 1 }),
+    farmAct('Bunutin ang tanim', '🗑️', 3, (p, o) => { o.data.crop = null; o.data.g = 0; o.data.wetUntil = 0; o.data.wet = false; farmRefresh(o); }, { show: (p, o) => !!(o.data && o.data.crop) && (o.data.g || 0) < 1 }),
+    farmAct('Tingnan ang tanim', '🔍', 1, (p, o) => {
+      const d = o.data, c = CROPS[d.crop], left = Math.max(0, (1 - d.g) * c.hrs * 60 / (wetNow(d) ? 1 : 0.5));
+      toast(`${FOOD[d.crop].icon} ${FOOD[d.crop].name}: ${Math.round(d.g * 100)}% · ${d.g >= 1 ? 'handa nang anihin!' : `mga ${left >= 60 ? Math.round(left / 6) / 10 + ' oras' : Math.ceil(left) + ' minuto'} pa`} · ${wetNow(d) ? '💧 basa' : '🏜️ tuyo — diligan para bumilis'}`, 'info');
+    }, { show: (p, o) => !!(o.data && o.data.crop) }),
+  ];
+
+  // ---------- drag tool ----------
+  const css = document.createElement('style');
+  css.textContent = `
+#farmTool{position:fixed;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));z-index:30;display:flex;gap:4px;align-items:center;background:linear-gradient(#5aa63c,#3b7a27);border:2px solid rgba(255,255,255,.9);border-radius:18px;padding:3px 6px;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+#farmTool.hidden{display:none}
+#farmTool button{width:40px;height:40px;border:none;border-radius:12px;background:rgba(255,255,255,.92);font-size:20px;line-height:1;position:relative;padding:0}
+#farmTool button small{position:absolute;bottom:-1px;left:0;right:0;font-size:8px;font-weight:700;color:#2d5a1d}
+#farmTool button.on{background:#ffd84a;box-shadow:0 0 0 3px #fff inset}
+#farmTool .lbl{color:#fff;font:700 11px system-ui;margin:0 3px;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+#farmTool .sep{width:2px;height:30px;background:rgba(255,255,255,.5);margin:0 2px}
+#farmDrag{position:fixed;inset:0;z-index:12;touch-action:none;cursor:crosshair}
+#farmDrag.hidden{display:none}
+#farmHint{position:fixed;left:50%;transform:translateX(-50%);top:calc(106px + env(safe-area-inset-top));z-index:30;background:rgba(0,0,0,.65);color:#fff;font:600 12px system-ui;padding:5px 12px;border-radius:12px;pointer-events:none;white-space:nowrap}
+#farmHint.hidden{display:none}
+body.farmOn #toasts{top:calc(136px + env(safe-area-inset-top))}`;
+  document.head.appendChild(css);
+  const bar = document.createElement('div'); bar.id = 'farmTool'; bar.className = 'hidden';
+  bar.innerHTML = `<span class="lbl">Tanim</span>${Object.entries(CROPS).map(([k, c]) => `<button data-t="plant:${k}" title="${FOOD[k].name}">${FOOD[k].icon}<small>₱${c.seed}</small></button>`).join('')}<span class="sep"></span><button data-t="water" title="Diligan">💧</button><button data-t="harvest" title="Anihin">🧺</button>`;
+  const drag = document.createElement('div'); drag.id = 'farmDrag'; drag.className = 'hidden';
+  const hint = document.createElement('div'); hint.id = 'farmHint'; hint.className = 'hidden';
+  document.body.append(drag, bar, hint);
+
+  let tool = null, painting = false, last = null, stroke = null;
+  function setTool(t) {
+    tool = tool === t ? null : t;
+    bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === tool));
+    drag.classList.toggle('hidden', !tool); hint.classList.toggle('hidden', !tool);
+    if (tool) {
+      const [kind, k] = tool.split(':');
+      hint.textContent = kind === 'plant' ? `🌱 I-drag ang daliri sa mga taniman para magtanim ng ${FOOD[k].name} · pindutin ulit para tumigil`
+        : kind === 'water' ? '💧 I-drag sa mga taniman para diligan · pindutin ulit para tumigil'
+          : '🧺 I-drag sa mga hinog na tanim para anihin · pindutin ulit para tumigil';
+    }
+    sfx('click');
+  }
+  bar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTool(b.dataset.t); });
+
+  function applyAt(x, y) {
+    const p = groundAt(x, y); if (!p) return;
+    const o = plotAt(Math.floor(p.x), Math.floor(p.z)); if (!o || stroke.seen.has(o.id)) return;
+    stroke.seen.add(o.id);
+    const [kind, k] = tool.split(':');
+    if (kind === 'plant') {
+      const r = plantPlot(o, k, null);
+      if (r < 0) { if (!stroke.broke) { stroke.broke = true; toast('Kulang ang pera para sa binhi.', 'bad'); sfx('bad'); } return; }
+      if (r) { stroke.n++; stroke.cost += CROPS[k].seed; const c = ctr(o); floatText(c.x, c.z, '🌱', '#2fbf71'); sfxTick && sfxTick(); }
+    } else if (kind === 'water') { if (waterPlot(o)) { stroke.n++; sfxTick && sfxTick(); } }
+    else { const n = harvestPlot(o); if (n) { stroke.n++; stroke.items.push(n); sfx('coin'); } }
+  }
+  function walk(x, y) {
+    if (!last) { applyAt(x, y); last = [x, y]; return; }
+    const dx = x - last[0], dy = y - last[1], steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 8));
+    for (let i = 1; i <= steps; i++) applyAt(last[0] + dx * i / steps, last[1] + dy * i / steps);
+    last = [x, y];
+  }
+  drag.addEventListener('pointerdown', e => {
+    if (!tool) return; e.preventDefault();
+    try { drag.setPointerCapture(e.pointerId); } catch (_) { }
+    painting = true; last = null; stroke = { seen: new Set(), n: 0, cost: 0, items: [], got: {}, broke: false };
+    walk(e.clientX, e.clientY);
+  });
+  drag.addEventListener('pointermove', e => { if (painting && tool) walk(e.clientX, e.clientY); });
+  const end = () => {
+    if (!painting) return; painting = false; last = null;
+    if (!stroke || !stroke.n) return;
+    const [kind] = tool.split(':');
+    if (kind === 'plant') toast(`🌱 Natanim ang ${stroke.n} taniman (−₱${stroke.cost.toLocaleString()} binhi).`, 'good');
+    else if (kind === 'water') toast(`💧 Nadiligan ang ${stroke.n} taniman.`, 'good');
+    else { toast(`🧺 Naani ang ${stroke.n} taniman (+${stroke.items.reduce((a, b) => a + b, 0)} ani). Nasa 🧺 Paminggalan na.`, 'good'); }
+    try { saveGame(true); } catch (_) { }
+  };
+  drag.addEventListener('pointerup', end); drag.addEventListener('pointercancel', end);
+  // mouse wheel still zooms while a tool is on
+  drag.addEventListener('wheel', e => { const c = document.querySelector('canvas'); if (c) c.dispatchEvent(new WheelEvent('wheel', e)); }, { passive: true });
+
+  // ---------- per frame: animation + show the tool bar only on the farm ----------
+  let _vis = 0;
+  const _uo = updateObjects;
+  window.updateObjects = function (dt) {
+    const r = _uo.apply(this, arguments);
+    try {
+      const on = !!S && atFarm() && G.mode === 'live' && $('modal').classList.contains('hidden');
+      if ((_vis -= dt) <= 0) { _vis = 0.25; bar.classList.toggle('hidden', !on); document.body.classList.toggle('farmOn', on); if (!on && tool) setTool(tool); }
+      if (S && atFarm()) animPlots(dt);
+    } catch (e) { }
+    return r;
+  };
+  window.farmV24 = { farmStep, plantPlot, harvestPlot, waterPlot, setTool, applyAt: (x, y) => { stroke = stroke || { seen: new Set(), n: 0, cost: 0, items: [], got: {} }; applyAt(x, y); } };
+})();
+
+
+// ===================== v2.4: BUMILI NG PERA (in-game money packs, Google Play consumables) =====================
+const COIN_PACKS = [
+  { id: 'coins_10000', amt: 10000, price: '₱49.00', icon: '💰', tag: '' },
+  { id: 'coins_25000', amt: 25000, price: '₱99.00', icon: '💎', tag: 'Pinakasulit!' },
+];
+const COIN_IDS = COIN_PACKS.map(p => p.id);
+const COINS = { seen: [], queue: [], busy: null };
+(function () {
+  try { COINS.seen = JSON.parse(localStorage.getItem('buhaypinoy_coin_seen') || '[]'); } catch (e) { COINS.seen = []; }
+  try { COINS.queue = JSON.parse(localStorage.getItem('buhaypinoy_coin_queue') || '[]'); } catch (e) { COINS.queue = []; }
+})();
+function coinSaveMeta() { try { localStorage.setItem('buhaypinoy_coin_seen', JSON.stringify(COINS.seen.slice(-200))); localStorage.setItem('buhaypinoy_coin_queue', JSON.stringify(COINS.queue)); } catch (e) { } }
+function coinGameOn() { return !!(S && G.mode !== 'title' && G.mode !== 'cas'); }
+function coinConsume(tok) { try { window.AndroidBilling && window.AndroidBilling.consume(tok); } catch (e) { } }
+// gives the money exactly once per Google Play purchase token, saves, THEN lets Google Play consume it
+function coinGrantQueued() {
+  if (!coinGameOn() || !COINS.queue.length) return;
+  const q = COINS.queue.splice(0);
+  let total = 0;
+  for (const it of q) {
+    if (COINS.seen.includes(it.token)) { coinConsume(it.token); continue; }
+    const pk = COIN_PACKS.find(p => p.id === it.id); if (!pk) continue;
+    S.money += pk.amt; total += pk.amt; COINS.seen.push(it.token);
+  }
+  coinSaveMeta();
+  if (!total) return;
+  try { saveGame(true); } catch (e) { }
+  for (const it of q) coinConsume(it.token);
+  celebrate('💰 +₱' + total.toLocaleString(), 'Salamat sa pagbili! Nadagdag na sa pera mo.'); sfx('promo');
+  if (!$('modal').classList.contains('hidden') && $('coinShop')) openCoinShop();
+}
+const _onBillingCoins = window.onBillingEvent;
+window.onBillingEvent = function (json) {
+  let e; try { e = typeof json === 'string' ? JSON.parse(json) : json; } catch (x) { return; }
+  const mine = e && e.id && COIN_IDS.includes(e.id);
+  if (e && e.type === 'purchased' && mine) {
+    COINS.busy = null;
+    if (!e.token) return;
+    if (COINS.seen.includes(e.token)) { coinConsume(e.token); return; }
+    if (!COINS.queue.some(q => q.token === e.token)) COINS.queue.push({ id: e.id, token: e.token });
+    coinSaveMeta(); coinGrantQueued(); return;
+  }
+  if (e && e.type === 'consumed') return;
+  if (e && mine && e.type === 'pending') { COINS.busy = null; toast('⏳ Hinihintay pa ang bayad (pending). Idadagdag ang pera kapag kumpleto na ang bayad.', 'info'); return; }
+  if (e && mine && e.type === 'error') { COINS.busy = null; toast('⚠️ Hindi natuloy ang pagbili ng pera (' + (e.msg || 'error') + '). Walang nabawas.', 'bad'); return; }
+  if (e && e.type === 'cancelled') COINS.busy = null;
+  return _onBillingCoins(json);
+};
+function coinPrice(p) { return (PREM.prices && PREM.prices[p.id]) || p.price; }
+function openCoinShop() {
+  const cards = COIN_PACKS.map(p => `<div class="coinCard">${p.tag ? `<span class="coinTag">${p.tag}</span>` : ''}<div class="coinIc">${p.icon}</div><b>₱${p.amt.toLocaleString()}</b><small>perang panlaro</small><button class="ok" onclick="buyCoins('${p.id}')" ${COINS.busy ? 'disabled' : ''}>${COINS.busy === p.id ? '⏳…' : coinPrice(p)}</button></div>`).join('');
+  openModal(`<div id="coinShop"><h2>💰 Bumili ng Pera</h2><p class="muted" style="margin-top:-4px">Dagdag na perang panlaro gamit ang Google Play. Agad itong idadagdag sa pera mo.</p>
+    <div class="coinRow">${cards}</div>
+    <p class="muted" style="font-size:11px">Pera mo ngayon: <b>₱${Math.floor(S.money).toLocaleString()}</b> · Ang perang panlaro ay para lang sa loob ng Buhay Pinoy at hindi mapapalitan ng totoong pera.</p>
+    <div class="btnrow"><button onclick="closeModal()">Sara</button></div></div>`);
+}
+function buyCoins(pid) {
+  if (!billingAvailable()) { openModal(`<h2>💰 Bumili ng Pera</h2><p>Gumagana lang ang pagbili gamit ang totoong pera sa bersyon ng Buhay Pinoy na na-install mula sa <b>Google Play Store</b>.</p><div class="btnrow"><button class="ok" onclick="openCoinShop()">Sige</button></div>`); return; }
+  if (COINS.busy || PREM.busy) { toast('⏳ May kasalukuyang pagbili pa.'); return; }
+  if (PREM.state !== 'ready') { toast('Kumokonekta pa sa Google Play… subukan ulit.'); initBilling(); return; }
+  if (!(PREM.loaded && PREM.loaded[pid])) { premiumDiag(pid); try { window.AndroidBilling.queryProducts(JSON.stringify(PREMIUM_LIST.map(id => LOTS[id].product).concat(COIN_IDS))); } catch (e) { } return; }
+  COINS.busy = pid; openCoinShop();
+  try { window.AndroidBilling.buy(pid); } catch (e) { COINS.busy = null; toast('Hindi mabuksan ang Google Play.', 'bad'); }
+}
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `.billtop > div:first-child{position:relative}
+.billtop .peraPlus{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0;width:30px;height:30px;border-radius:50%;border:none;background:linear-gradient(#36c46d,#169a4b);color:#fff;font:800 20px/1 system-ui;box-shadow:0 2px 0 #0d6b33;vertical-align:middle;cursor:pointer;padding:0}
+.coinRow{display:flex;gap:12px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.coinCard{position:relative;flex:1 1 160px;max-width:220px;background:linear-gradient(#fffbea,#fff1c2);border:2px solid #f3c843;border-radius:16px;padding:14px 10px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.coinCard .coinIc{font-size:40px;line-height:1.1}.coinCard b{font-size:22px;color:#137a43}.coinCard small{color:#7a6a3a;margin-bottom:6px}
+.coinCard button{min-width:110px}
+.coinTag{position:absolute;top:-10px;right:-6px;background:#e63946;color:#fff;font:700 11px system-ui;padding:3px 8px;border-radius:10px}`;
+  document.head.appendChild(st);
+})();
+// the ＋ beside "Pera mo" in the bills sheet
+const _openBillsCoins = openBills;
+window.openBills = function () {
+  const r = _openBillsCoins.apply(this, arguments);
+  try {
+    const b = document.querySelector('.billtop > div:first-child b');
+    if (b && !b.parentNode.querySelector('.peraPlus')) {
+      const btn = document.createElement('button'); btn.className = 'peraPlus'; btn.title = 'Bumili ng Pera'; btn.textContent = '+';
+      btn.onclick = () => openCoinShop(); b.after(btn);
+    }
+  } catch (e) { }
+  return r;
+};
+// money bought while on the title screen (restore at app start) is given once a game is loaded
+setInterval(() => { try { coinGrantQueued(); } catch (e) { } }, 2000);
+
+
+// ===================== v2.4: KUSANG BENTA — sari-sari store at pwesto sa talipapa (6AM–9PM) =====================
+// Customers stop by on their own. The money waits in the store / stall (a ₱ mark floats above it) until you collect it.
+// Sari-sari: stock runs out and is refilled with game money; up to about ₱600 in sales a day.
+// Talipapa: you put goods from the 🧺 Paminggalan into your rented stall; what sells depends on what you put there.
+const SARI_MAX = 1200;            // stock, counted in pesos of goods (≈ 2 good days)
+const SARI_COST = 0.55;           // restocking costs 55% of the goods' selling price
+const OPEN_H = 6, CLOSE_H = 21;
+function biz() {
+  const B_ = S.biz || (S.biz = {});
+  if (!B_.sari) B_.sari = { stock: SARI_MAX, cash: 0, today: 0, target: 600, next: 15 };
+  if (!B_.stall) B_.stall = { goods: {}, cash: 0, next: 10 };
+  return B_;
+}
+function bizOpen() { const h = S.minute / 60; return h >= OPEN_H && h < CLOSE_H; }
+function myStore() { return homeObjsAll().find(o => bt(o) === 'sarisari'); }
+function stallGoods() { return biz().stall.goods; }
+function stallCount() { return Object.values(stallGoods()).reduce((a, b) => a + b, 0); }
+function sariRestockCost() { return Math.ceil((SARI_MAX - biz().sari.stock) * SARI_COST); }
+function bizBoost(kind) { return (biz()[kind + 'Boost'] || 0) > absMin(); }
+
+// ---------- customers you can see: they walk along the road, stop in front, buy, and go ----------
+const CUST = [];
+function spawnCustomer(stopX, shout, zLine, faceIn) {
+  if (G.mode === 'title' || CUST.length >= 3 || G.quality === 'low' && CUST.length >= 1) return;
+  const p = makeWalkerActor(randomLook());
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  p.dir = dir; p.speed = 1.1; p.x = stopX - dir * (zLine != null ? 4 + Math.random() * 2 : 7 + Math.random() * 3); p.z = zLine != null ? zLine : H + 0.5;
+  p.faceIn = faceIn != null ? faceIn : Math.PI; p.leave = zLine != null ? 6 : 14;
+  p.stopX = stopX; p.state = 'in'; p.wait = 2.6; p.shout = shout;
+  CUST.push(p);
+}
+function updateCustomers(dt) {
+  const sp = Math.min(3, Math.max(1, G.speedMul || 1));
+  for (const p of CUST) {
+    if (p.state === 'in' || p.state === 'out') {
+      p.x += p.dir * p.speed * dt * sp; p.face = p.dir > 0 ? Math.PI / 2 : -Math.PI / 2; p.moving = true;
+      if (p.state === 'in' && (p.x - p.stopX) * p.dir >= 0) { p.x = p.stopX; p.state = 'buy'; say(p, p.shout || 'Pabili po! 🪙', 2.2); }
+      if (p.state === 'out' && Math.abs(p.x - p.stopX) > p.leave) p.done = true;
+    } else {
+      p.moving = false; p.face = p.faceIn; p.wait -= dt * sp;
+      if (p.wait <= 0) { p.state = 'out'; if (Math.random() < 0.5) say(p, pick(['Salamat po! 😄', '😊', 'Suki ako dito!']), 1.6); }
+    }
+    const sm = G.speedMul; G.speedMul = sp; animatePerson(p, dt); G.speedMul = sm;
+  }
+  for (let i = CUST.length - 1; i >= 0; i--) if (CUST[i].done) { const p = CUST[i]; groups.dyn.remove(p.P.root); p.bubble.remove(); CUST.splice(i, 1); }
+}
+function clearCustomers() { for (const p of CUST) { groups.dyn.remove(p.P.root); p.bubble.remove(); } CUST.length = 0; }
+
+// ---------- the selling itself (every game minute, wherever you are) ----------
+function bizTick() {
+  const B_ = biz(), sa = B_.sari, st = B_.stall;
+  if (B_.day !== S.day) { B_.day = S.day; sa.today = 0; sa.target = 450 + Math.round(Math.random() * 3) * 50; }
+  // a rented stall that ran out: goods go back to the paminggalan, sales go to your money
+  if (S.stall && !stallActive() && (stallCount() || st.cash)) {
+    for (const [k, n] of Object.entries(st.goods)) pAdd(k, n);
+    st.goods = {};
+    if (st.cash) { S.money += st.cash; toast(`🏷️ Tapos na ang upa ng pwesto. Ibinalik sa 🧺 Paminggalan ang hindi nabenta, at idinagdag sa pera mo ang ₱${st.cash.toLocaleString()} na benta.`, 'info'); st.cash = 0; }
+  }
+  if (!bizOpen()) return;
+  const store = myStore();
+  if (store && sa.stock > 0 && sa.today < sa.target) {
+    sa.next -= bizBoost('sari') ? 2 : 1;
+    if (sa.next <= 0) {
+      const amt = Math.min(sa.stock, sa.target - sa.today, 10 + 5 * Math.floor(Math.random() * 8));
+      sa.stock -= amt; sa.cash += amt; sa.today += amt;
+      sa.next = 18 + Math.random() * 30;
+      if (!S.home && G.mode === 'live') spawnCustomer(objCenter(store).x, pick(['Pabili po! 🪙', 'Pabili, isang softdrinks!', 'Pabili po ng sardinas!', 'Pabili, kape at asukal!', 'Pabili po ng chichirya!']));
+      if (sa.stock <= 0) toast('📦 Naubos ang paninda sa Sari-sari Store mo! Mag-restock para tuloy ang benta.', 'bad');
+    }
+  }
+  if (stallActive() && stallCount()) {
+    st.next -= bizBoost('stall') ? 2.5 : 1;
+    if (st.next <= 0) {
+      const ks = Object.keys(st.goods).filter(k => st.goods[k] > 0), k = pick(ks);
+      const n = FOOD[k].kind === 'karne' ? 1 : Math.min(st.goods[k], 1 + (Math.random() < 0.4 ? 1 : 0));
+      st.goods[k] -= n; if (st.goods[k] <= 0) delete st.goods[k];
+      st.cash += FOOD[k].sell * n;
+      st.next = 12 + Math.random() * 24;
+      const o = atTalipapa() && S.objs.find(x => bt(x) === 'puwesto_upa' && x.data && x.data.n === S.stall.n);
+      if (o && G.mode === 'live') { const c = objCenter(o), [fx, fz] = objFront(o); spawnCustomer(c.x, `Pabili po ng ${FOOD[k].name.replace('Karne ng ', '').toLowerCase()}! ${FOOD[k].icon}`, c.z + fz * 1.15, Math.atan2(-fx, -fz)); farmRefresh(o); }
+      if (!stallCount()) toast('🧺 Ubos na ang paninda sa pwesto mo sa Talipapa! Kunin ang benta at maglagay ulit.', 'good');
+    }
+  }
+}
+const _tickBiz = tickMinute;
+window.tickMinute = function () { const r = _tickBiz.apply(this, arguments); try { if (S) bizTick(); } catch (e) { console.warn('biz', e); } return r; };
+
+// ---------- collecting, restocking, putting goods in the stall ----------
+function collectSari(p) {
+  const sa = biz().sari; if (!sa.cash) return;
+  const amt = sa.cash; sa.cash = 0; earn(amt, p); say(p, '💰', 2);
+  toast(`💰 Nakuha mo ang ₱${amt.toLocaleString()} na benta ng Sari-sari Store.`, 'good');
+}
+function restockSari(p) {
+  const sa = biz().sari, need = sariRestockCost(); if (!need) return;
+  let cost = need;
+  if (S.money < cost) cost = Math.floor(S.money / 10) * 10;
+  if (cost <= 0) { toast('Kulang ang pera pang-restock.', 'bad'); return; }
+  spend(cost, p); sa.stock = Math.min(SARI_MAX, sa.stock + Math.floor(cost / SARI_COST)); sfx('build'); say(p, '📦', 2);
+  toast(cost < need ? `📦 Na-restock nang bahagya (−₱${cost.toLocaleString()}). Paninda: ${Math.round(sa.stock / SARI_MAX * 100)}%.` : `📦 Puno na ulit ang Sari-sari Store mo! (−₱${cost.toLocaleString()})`, 'good');
+}
+function collectStall(p) {
+  const st = biz().stall; if (!st.cash) return;
+  const amt = st.cash; st.cash = 0; earn(amt, p); say(p, '💰', 2);
+  toast(`💰 Nakuha mo ang ₱${amt.toLocaleString()} na benta sa pwesto.`, 'good');
+}
+function stockStall(k) {
+  const keys = k ? [k] : sellables(); let n = 0;
+  for (const x of keys) { const c = pHave(x); if (!c) continue; pAdd(x, -c); stallGoods()[x] = (stallGoods()[x] || 0) + c; n += c; }
+  if (n) { sfx('build'); toast(`🧺 Nailagay sa pwesto ang ${n} paninda. Kusa itong mabebenta mula 6AM hanggang 9PM.`, 'good'); }
+  for (const o of objsOfType('puwesto_upa')) farmRefresh(o);
+}
+function unstockStall() {
+  let n = 0; for (const [k, c] of Object.entries(stallGoods())) { pAdd(k, c); n += c; }
+  biz().stall.goods = {}; for (const o of objsOfType('puwesto_upa')) farmRefresh(o);
+  if (n) toast(`🧺 Ibinalik sa Paminggalan ang ${n} paninda.`, 'info');
+}
+const stallWorth = () => Object.entries(stallGoods()).reduce((a, [k, n]) => a + FOOD[k].sell * n, 0);
+function sariStatus() {
+  const sa = biz().sari;
+  return `🏪 Sari-sari Store · Paninda ${Math.round(sa.stock / SARI_MAX * 100)}% · Benta ngayong araw ₱${sa.today.toLocaleString()} · Naghihintay na kunin ₱${sa.cash.toLocaleString()} · ${bizOpen() ? 'BUKAS' : 'Sarado (bukas 6AM–9PM)'}`;
+}
+
+// the store's own actions (watching it brings customers faster)
+OBJ.sarisari.actions = [{
+  id: 'tinda', label: 'Magbantay ng tindahan (mas mabilis ang benta)', icon: '🏪', pose: 'inside', anim: 'idle', rates: { social: 0.35, fun: -0.04 }, max: 240, auto: false, ownerOnly: true, show: () => !S.home,
+  tick: (p, o) => { biz().sariBoost = absMin() + 3; if (Math.random() < 0.3) say(p, pick(['📣 Bili na!', '🪙', '😊']), 1.5); },
+}];
+const _objMenuBiz = objMenu;
+window.objMenu = function (p, o) {
+  let items = _objMenuBiz.apply(this, arguments);
+  try {
+    if (bt(o) === 'sarisari' && !S.home) {
+      const sa = biz().sari, need = sariRestockCost();
+      const add = [];
+      add.push({ label: sa.cash ? `Kunin ang benta (₱${sa.cash.toLocaleString()})` : 'Wala pang benta na makukuha', icon: '💰', disabled: !sa.cash, make: () => { collectSari(p); return null; } });
+      add.push({ label: need ? `Mag-restock ng paninda (₱${need.toLocaleString()}) · ${Math.round(sa.stock / SARI_MAX * 100)}% ngayon` : 'Puno ang paninda (100%)', icon: '📦', disabled: !need, make: () => { restockSari(p); return null; } });
+      add.push({ label: 'Tingnan ang tindahan', icon: '🔍', make: () => { toast(sariStatus(), 'info'); return null; } });
+      items = add.concat(items);
+    }
+    if (bt(o) === 'puwesto_upa' && stallActive() && o.data && S.stall.n === o.data.n) {
+      items = items.filter(it => !/^Magtinda/.test(it.label || ''));
+      const st = biz().stall, cnt = stallCount(), list = sellables(), add = [];
+      add.push({ label: st.cash ? `Kunin ang benta (₱${st.cash.toLocaleString()})` : 'Wala pang benta na makukuha', icon: '💰', disabled: !st.cash, make: () => { collectStall(p); return null; } });
+      if (list.length) {
+        add.push({ label: 'Ilagay sa pwesto ang lahat ng ani at karne', icon: '🧺', make: () => { stockStall(); return null; } });
+        for (const k of list) add.push({ label: `Ilagay: ${FOOD[k].icon} ${FOOD[k].name} ×${pHave(k)} (₱${FOOD[k].sell}/${FOOD[k].unit})`, icon: FOOD[k].icon, make: () => { stockStall(k); return null; } });
+      } else add.push({ label: 'Wala kang ani o karne sa Paminggalan na mailalagay', icon: '🚫', disabled: true });
+      add.push({ label: cnt ? `Nasa pwesto: ${Object.entries(st.goods).map(([k, n]) => FOOD[k].icon + '×' + n).join(' ')} (≈₱${stallWorth().toLocaleString()})` : 'Walang paninda sa pwesto', icon: '📋', disabled: true });
+      if (cnt) {
+        add.push({ label: 'Magbantay sa pwesto (mas mabilis ang benta)', icon: '📣', make: () => A('Nagbabantay sa pwesto', '📣', function* (pp) {
+          const r = yield* useObj(pp, o, 'stand', function* () { pp.anim = 'talk'; let t = 0; while (t < 180 && stallCount()) { t += G.dt; biz().stallBoost = absMin() + 3; if (Math.random() < G.dt * 0.03) say(pp, pick(['📣 Bili na! Bili na!', 'Suki! 😄', 'Sariwa po!']), 1.6); yield; } }, { shared: true });
+          if (r !== 'ok') failMsg(pp, r, o);
+        }) });
+        add.push({ label: 'Bawiin ang paninda (ibalik sa Paminggalan)', icon: '↩️', make: () => { unstockStall(); return null; } });
+      }
+      items = add.concat(items);
+    }
+  } catch (e) { console.warn('biz menu', e); }
+  return items;
+};
+// the stall shows what is actually on it (not the whole paminggalan)
+const _stallVis = FARM_VIS.puwesto_upa;
+FARM_VIS.puwesto_upa = function (o, fx) {
+  const P0 = S.pantry; S.pantry = Object.assign({}, stallGoods());
+  try { _stallVis(o, fx); } finally { S.pantry = P0; }
+};
+
+// ---------- the ₱ mark above the store / stall when there is money to collect (📦 when the store is empty) ----------
+const MARKS = new Map();
+const MARK_TEX = {};
+function markTex(kind) {
+  const key = kind; if (MARK_TEX[key]) return MARK_TEX[key];
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  x.beginPath(); x.arc(64, 64, 56, 0, Math.PI * 2); x.fillStyle = kind === 'coin' ? '#ffcf33' : '#e63946'; x.fill();
+  x.lineWidth = 8; x.strokeStyle = kind === 'coin' ? '#c98a00' : '#ffffff'; x.stroke();
+  x.fillStyle = kind === 'coin' ? '#7a4b00' : '#ffffff'; x.font = 'bold 74px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(kind === 'coin' ? '₱' : '!', 64, 70);
+  const t = new THREE.CanvasTexture(c); return (MARK_TEX[key] = t);
+}
+function wantMarks() {
+  const out = [];
+  if (!S || G.mode === 'title') return out;
+  const B_ = biz();
+  if (!S.home) { const s = myStore(); if (s) { if (B_.sari.cash > 0) out.push([s, 'coin']); else if (B_.sari.stock <= 0) out.push([s, 'empty']); } }
+  if (atTalipapa() && stallActive() && B_.stall.cash > 0) { const o = S.objs.find(x => bt(x) === 'puwesto_upa' && x.data && x.data.n === S.stall.n); if (o) out.push([o, 'coin']); }
+  return out;
+}
+let _markT = 0, _lastHome = null;
+function updateMarks(dt) {
+  if ((_markT -= dt) <= 0) {
+    _markT = 0.3;
+    const want = wantMarks(), keys = new Set(want.map(([o, k]) => o.type + '#' + o.id + '#' + k));
+    for (const [key, m] of MARKS.entries()) if (!keys.has(key)) { scene.remove(m); MARKS.delete(key); }
+    for (const [o, k] of want) {
+      const key = o.type + '#' + o.id + '#' + k; if (MARKS.has(key)) continue;
+      const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex(k), depthTest: false, transparent: true }));
+      m.renderOrder = 999; m.scale.set(0.75, 0.75, 1); m.userData.o = o; m.userData.y = bt(o) === 'puwesto_upa' ? 3.2 : 2.5; scene.add(m); MARKS.set(key, m);
+    }
+    // left the lot → customers vanish
+    const here = (S && S.visit && S.visit.id) || 'home';
+    if (_lastHome !== here) { clearCustomers(); _lastHome = here; }
+  }
+  for (const m of MARKS.values()) { const c = objCenter(m.userData.o); m.position.set(c.x, m.userData.y + Math.sin(LIFE.t * 3) * 0.12, c.z); }
+  // Negosyo button: a dot when there is money waiting or the store is empty
+  const nb = $('btnNegosyo'); if (nb && S) { const B_ = biz(); nb.classList.toggle('bizDot', !!(B_.sari.cash || B_.stall.cash || (myStore() && B_.sari.stock <= 0))); }
+}
+(function () { const st = document.createElement('style'); st.textContent = '#btnNegosyo{position:relative}#btnNegosyo.bizDot::after{content:"₱";position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:#ffcf33;color:#7a4b00;font:800 12px/18px system-ui;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}'; document.head.appendChild(st); })();
+const _uoBiz = updateObjects;
+window.updateObjects = function (dt) { const r = _uoBiz.apply(this, arguments); try { if (S) { updateMarks(dt); updateCustomers(dt); } } catch (e) { console.warn('biz vis', e); } return r; };
+
+// ---------- Negosyo panel: live status of both businesses ----------
+const _openNegBiz = openNegosyo;
+window.openNegosyo = function () {
+  const r = _openNegBiz.apply(this, arguments);
+  try {
+    const B_ = biz(), store = myStore(), box = document.createElement('div');
+    box.className = 'jobcard'; box.style.background = '#fff8e1';
+    const stTxt = stallActive() ? `Pwesto #${S.stall.n} · ${stallCount() ? stallCount() + ' paninda (≈₱' + stallWorth().toLocaleString() + ')' : 'walang paninda — maglagay mula sa Paminggalan'} · naghihintay na benta ₱${B_.stall.cash.toLocaleString()}` : 'Walang inuupahang pwesto. Umupa sa Talipapa para kusang makabenta ng ani at karne.';
+    box.innerHTML = `<span class="ic">💰</span><div class="tx"><b>Kusang Benta (6AM–9PM)</b><br>${store ? `🏪 Sari-sari: paninda ${Math.round(B_.sari.stock / SARI_MAX * 100)}% · benta ngayong araw ₱${B_.sari.today.toLocaleString()} · naghihintay ₱${B_.sari.cash.toLocaleString()}` : '🏪 Wala ka pang Sari-sari Store (Bumili → Kabuhayan, ₱12,000). Kumikita ng hanggang ~₱600 bawat araw.'}<br>🧺 Talipapa: ${stTxt}<br><small class="muted">Pindutin ang tindahan o pwesto kapag may ₱ sa ibabaw para kunin ang benta.</small></div>`;
+    const h2 = document.querySelector('#modal h2'); if (h2) h2.after(box);
+    // the old store line said you earn only while watching it
+    document.querySelectorAll('#modal .jobcard .tx').forEach(t => { if (/Magbantay ng tindahan" para kumita/.test(t.innerHTML)) t.innerHTML = '<b>Sari-sari Store</b><br>Meron ka na! Kusang may bumibili mula 6AM–9PM. Mag-restock kapag paubos na ang paninda; magbantay para mas mabilis ang benta.'; });
+  } catch (e) { console.warn('neg', e); }
+  return r;
+};
+window.bizV24 = { biz, bizTick, collectSari, restockSari, stockStall, collectStall, spawnCustomer, CUST, MARKS };
 
 </script>
 </body>
