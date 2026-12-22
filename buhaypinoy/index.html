@@ -3305,7 +3305,7 @@ function openPauseMenu() {
     <button id="mSet">⚙️ Mga Setting</button>
     <button id="mHow">❓ Paano Laruin</button>
     <button id="mQuit" class="no">🏠 Bumalik sa Main Menu</button></div>
-    <p style="text-align:center;font-size:12px;color:#889;margin-top:12px">Buhay Pinoy v2.5 · Gawa ng DevMark</p>`);
+    <p style="text-align:center;font-size:12px;color:#889;margin-top:12px">Buhay Pinoy v2.6 · Gawa ng DevMark</p>`);
   $('mSave').onclick = () => { saveGame(); closeModal(); };
   $('mSet').onclick = () => { closeModal(); openSettings(); };
   $('mHow').onclick = () => { closeModal(); openHelp(); };
@@ -14108,6 +14108,148 @@ window.openSimInfo = function (p, tab) {
   }
   return r;
 };
+
+// ===================== v2.6: MANOOD NG AD — optional rewarded video: ₱500 each, 10 a day (Philippine time) =====================
+// The Android app shows the real ad (window.AndroidAds) and keeps count of earned rewards until the game takes them.
+const AD_PAY = 500, AD_MAX = 10, AD_LOW = 5000;
+const ADS = { st: 'idle', want: false, day: { d: '', n: 0 }, armed: true, lastPop: -1e9, t: 0 };
+try { ADS.day = Object.assign(ADS.day, JSON.parse(localStorage.getItem('buhaypinoy_ads') || '{}')); } catch (e) { }
+const adNative = () => !!window.AndroidAds;
+const adDemo = () => !window.AndroidAds && !window.AndroidBridge && !/github\.io$/.test(location.hostname);   // private preview only: a labelled sample, never on the public website
+const adOn = () => adNative() || adDemo();
+function adToday() {   // the day changes at 12:00 MN Philippine time, wherever the phone is; setting the clock back never refills it
+  const d = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  if (d > ADS.day.d) ADS.day = { d, n: 0 };
+  return ADS.day;
+}
+const adLeft = () => Math.max(0, AD_MAX - adToday().n);
+function adResetIn() { const m = 1440 - Math.floor((Date.now() + 8 * 3600e3) / 60000) % 1440; return m >= 60 ? `${Math.floor(m / 60)} oras at ${m % 60} minuto` : `${m} minuto`; }
+function adGrant(n) {
+  if (!(n > 0)) return;
+  adToday().n += n; try { localStorage.setItem('buhaypinoy_ads', JSON.stringify(ADS.day)); } catch (e) { }
+  if (!adLeft() && !AD_GIFT.st) { giftSet('pending'); AD_GIFT.at = performance.now() + 3200; }
+  S.money += AD_PAY * n; try { saveGame(true); } catch (e) { }
+  celebrate('🎬 +₱' + (AD_PAY * n).toLocaleString(), adLeft() ? `Salamat sa panonood! May ${adLeft()} ka pang ad ngayong araw.` : 'Naubos mo na ang 10 ad ngayong araw. Balik ulit bukas!'); sfx('promo');
+}
+function adCollect() { if (!adNative() || !coinGameOn()) return; try { adGrant(+window.AndroidAds.takeOwed() || 0); } catch (e) { } }
+function adRefresh() { if ($('adCard')) $('adCard').outerHTML = adCard(); }
+function adLoad() { if (!adNative() || !adLeft() || ADS.st === 'loading' || ADS.st === 'showing') return; ADS.st = 'loading'; try { window.AndroidAds.load(); } catch (e) { ADS.st = 'idle'; } }
+function adStop(msg) { ADS.want = false; clearTimeout(ADS.t); if (msg) toast(msg, 'info'); adRefresh(); }
+function adShow() { adStop(); ADS.st = 'showing'; try { window.AndroidAds.show(); } catch (e) { ADS.st = 'idle'; } adRefresh(); }
+window.onAdEvent = function (json) {
+  let e; try { e = typeof json === 'string' ? JSON.parse(json) : json; } catch (x) { return; }
+  if (e.type === 'ready') { ADS.st = 'ready'; if (ADS.want) adShow(); else adRefresh(); }
+  else if (e.type === 'fail') { const w = ADS.want; ADS.st = 'idle'; adStop(w ? '📡 Walang available na ad ngayon. Subukan ulit mamaya.' : ''); }
+  else if (e.type === 'closed') {
+    ADS.st = 'idle'; const had = adToday().n; adCollect();
+    if (adToday().n === had && !e.earned) toast('Hindi natapos ang ad, kaya walang reward.', 'info');
+    adRefresh(); if ($('coinShop')) { openCoinShop(); }
+  }
+};
+function watchAd() {
+  if (!adOn() || !coinGameOn() || ADS.want || ADS.st === 'showing') return;
+  if (!adLeft()) { toast('Naubos mo na ang 10 ad ngayong araw. Balik ulit bukas!', 'info'); return; }
+  sfx('click');
+  if (!adNative()) return adSample();
+  if (ADS.st === 'ready') return adShow();
+  ADS.want = true; adLoad(); adRefresh(); ADS.t = setTimeout(() => adStop('📡 Matagal mag-load ang ad. Subukan ulit mamaya.'), 20000);
+}
+function adSample() {
+  ADS.st = 'showing'; const sp = S.speed; S.speed = 0; let n = 5;
+  const d = document.createElement('div'); d.id = 'adSample';
+  d.innerHTML = '<button>✕</button><div><b>HALIMBAWANG AD</b><p>Preview lang ito. Totoong ad ang lalabas sa Android app.</p><span></span></div>'; document.body.appendChild(d);
+  const sh = () => d.querySelector('span').textContent = n > 0 ? `Reward sa loob ng ${n}…` : '✅ Tapos na! Pindutin ang ✕'; sh();
+  const iv = setInterval(() => { n--; sh(); if (n <= 0) clearInterval(iv); }, 1000);
+  d.querySelector('button').onclick = () => { clearInterval(iv); d.remove(); S.speed = sp; if (n <= 0) adGrant(1); window.onAdEvent({ type: 'closed', earned: n <= 0 }); };
+}
+function adCard() {
+  const left = adLeft(), busy = ADS.want || ADS.st === 'showing';
+  return `<div class="coinCard adCard" id="adCard"><span class="coinTag">LIBRE</span><div class="coinIc">🎬</div><b>₱${AD_PAY}</b><small>${!adOn() ? 'sa Android app lang' : left ? `kada ad · ${left}/${AD_MAX} pa ngayong araw` : `babalik sa loob ng ${adResetIn()}`}</small><button class="ok" id="btnWatchAd" onclick="watchAd()" ${!adOn() || !left || busy ? 'disabled' : ''}>${busy ? '⏳ Saglit…' : left ? 'Manood ng Ad' : 'Bukas ulit'}</button></div>`;
+}
+const _openCoinShopAds = openCoinShop;
+window.openCoinShop = function () { const r = _openCoinShopAds.apply(this, arguments), row = document.querySelector('#coinShop .coinRow'); if (row) { row.insertAdjacentHTML('beforeend', adCard()); if (adOn()) row.insertAdjacentHTML('afterend', giftBar()); if (adOn() && ADS.st === 'idle') adLoad(); } return r; };
+
+// ---------- the 10th ad of a day also gives a computer desk, one time only; it waits until it is placed ----------
+const AD_GIFT = { st: '', shown: false, at: 0 };
+try { AD_GIFT.st = localStorage.getItem('buhaypinoy_adgift') || ''; } catch (e) { }
+function giftSet(v) { AD_GIFT.st = v; try { localStorage.setItem('buhaypinoy_adgift', v); } catch (e) { } }
+function giftBar() {
+  if (AD_GIFT.st === 'done') return '';
+  if (AD_GIFT.st === 'pending') return '<div class="giftBar"><span>🎁</span><div><b>May regalo ka: Kompyuter at Mesa!</b></div><button class="ok mini" onclick="giftPlace()">Ilagay sa bahay</button></div>';
+  const n = adToday().n; return `<div class="giftBar"><span>🎁</span><div><b>Tapusin ang 10 ad sa isang araw: libreng Kompyuter at Mesa!</b><small>Isang beses lang ibibigay · ${n}/${AD_MAX}</small><i><u style="width:${n / AD_MAX * 100}%"></u></i></div></div>`;
+}
+function giftModal() {
+  AD_GIFT.shown = true; sfx('promo');
+  openModal(`<div id="giftPop" style="text-align:center"><h2>🎁 Natapos mo ang 10 ad!</h2><div style="font-size:52px;line-height:1.2">💻</div><p>Regalo namin sa iyo ang <b>Kompyuter at Mesa</b>. Isang beses lang ito ibinibigay.</p><div class="btnrow" style="justify-content:center"><button class="ok" onclick="giftPlace()">🏠 Ilagay sa bahay</button><button onclick="closeModal()">Mamaya na</button></div><p class="muted" style="font-size:12px">Kung mamaya na, makikita mo ito sa “Bumili ng Pera”.</p></div>`);
+}
+function giftPlace() {
+  if (AD_GIFT.st !== 'pending') return;
+  if (S.home) { toast('Umuwi muna sa bahay mo para mailagay ang regalo. 🏠', 'info'); return; }
+  closeModal(); sfx('click'); if (G.mode !== 'buy') setMode('buy'); if (G.mode !== 'buy') return;
+  B.tab = 'libangan'; startPlace('computer'); const pl = B.place; if (!pl) return; pl.gift = true;
+  let best = null, bd = 1e9; const cx = pl.x, cz = pl.z;                       // start on a free spot inside the house
+  for (let x = 0; x < W; x++) for (let z = 0; z < H; z++) { if (!CF()[x + ',' + z]) continue; pl.x = x; pl.z = z; const d = Math.hypot(x - cx, z - cz); if (d < bd && placeValid(pl)) { bd = d; best = [x, z]; } }
+  [pl.x, pl.z] = best || [cx, cz]; updateGhost(); renderBuildPanel(); $('placeinfo').textContent = '🎁 Regalo: Kompyuter at Mesa · LIBRE';
+  toast('I-drag kung saan mo gusto, tapos pindutin ang ✔.', 'info');
+}
+function giftFree(fn, self, args) { const d = OBJ.computer, pr = d.price; d.price = 0; try { return fn.apply(self, args); } finally { d.price = pr; } }
+const _placeValidGift = placeValid, _confirmPlaceGift = confirmPlace;
+window.placeValid = function (pl) { return pl && pl.gift ? giftFree(_placeValidGift, this, arguments) : _placeValidGift.apply(this, arguments); };
+window.confirmPlace = function () {
+  const pl = B.place; if (!pl || !pl.gift) return _confirmPlaceGift.apply(this, arguments);
+  if (AD_GIFT.st !== 'pending') { cancelPlace(); return; }
+  const n = S.objs.length; giftFree(_confirmPlaceGift, this, arguments);
+  if (S.objs.length > n) { giftSet('done'); queueMicrotask(() => { B.hist = []; B.redo = []; updateUndoUI(); }); renderBuildPanel(); try { saveGame(true); } catch (e) { } toast('🎁 Nailagay na ang Kompyuter at Mesa. Enjoy!', 'good'); }   // cannot be undone back into a second gift
+};
+
+// ---------- ₱5,000 or less: say that ads pay, and show the way ----------
+const adBusyScreen = () => !coinGameOn() || G.mode !== 'live' || !$('modal').classList.contains('hidden') || document.querySelector('.transition, #adSample, #adTour');
+function adPopup() {
+  ADS.armed = false; ADS.lastPop = performance.now(); adLoad(); sfx('click');
+  openModal(`<div id="adPop"><h2>💸 Kaunti na lang ang pera mo!</h2><p>Manood ng maikling ad para sa libreng <b>₱${AD_PAY}</b>. Hanggang <b>${AD_MAX} ad</b> bawat araw, at may <b>${adLeft()}</b> ka pa ngayon.${AD_GIFT.st ? '' : ' 🎁 Kapag natapos mo ang 10, may libreng <b>Kompyuter at Mesa</b>!'}</p>
+    <ol class="adSteps"><li><i>1</i>Pindutin ang <b>＋</b> sa tabi ng pera mo sa itaas</li><li><i>2</i>Pindutin ang <b>＋</b> sa tabi ng <b>Pera mo</b></li><li><i>3</i>Piliin ang 🎬 <b>Manood ng Ad</b></li></ol>
+    <div class="btnrow"><button class="ok" id="adTeach">👆 Ituro sa akin</button><button id="adLater">Mamaya na</button></div></div>`);
+  $('adLater').onclick = () => { sfx('click'); closeModal(); }; $('adTeach').onclick = () => { sfx('click'); closeModal(); adTour(); };
+}
+function adTour() {
+  if ($('adTour')) return;
+  const d = document.createElement('div'); d.id = 'adTour'; d.innerHTML = '<div class="ring"></div><div class="tip"><span></span><button>Laktawan</button></div>'; document.body.appendChild(d);
+  const ring = d.firstChild, tip = d.lastChild, vis = e => e && e.getClientRects().length > 0; let last = null, since = 0;
+  const end = () => { clearInterval(iv); d.remove(); }; tip.querySelector('button').onclick = end;
+  const iv = setInterval(() => {
+    if (!coinGameOn() || $('adSample') || ADS.want || ADS.st === 'showing') return end();
+    const c = $('btnWatchAd'), b = document.querySelector('#modal:not(.hidden) .peraPlus'), h = $('btnMoneyPlus');
+    const [el, txt] = vis(c) ? [c, '3. Pindutin ito para manood ng ad at makuha ang ₱' + AD_PAY + '.'] : vis(b) ? [b, '2. Pindutin ang ＋ sa tabi ng “Pera mo”.'] : $('modal').classList.contains('hidden') && vis(h) ? [h, '1. Pindutin ang ＋ sa tabi ng pera mo.'] : [null, ''];
+    if (el !== last) { if (last && last.id === 'btnWatchAd' && !$('coinShop')) return end(); last = el; since = performance.now(); if (el) el.scrollIntoView({ block: 'center' }); }
+    d.style.display = el ? '' : 'none'; if (!el) { if (performance.now() - since > 15000) end(); return; }
+    if (performance.now() - since > 45000) return end();
+    const r = el.getBoundingClientRect(), p = 7; Object.assign(ring.style, { left: r.left - p + 'px', top: r.top - p + 'px', width: r.width + 2 * p + 'px', height: r.height + 2 * p + 'px' });
+    tip.querySelector('span').textContent = txt; const w = tip.offsetWidth, th = tip.offsetHeight, below = r.bottom + 16 + th < innerHeight;
+    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = (below ? r.bottom + 16 : Math.max(8, r.top - 16 - th)) + 'px';
+  }, 100);
+}
+let adCalm = 0;
+setInterval(() => {
+  try {
+    if (!coinGameOn()) { adCalm = 0; return; }
+    adCollect();
+    if (AD_GIFT.st === 'pending' && !AD_GIFT.shown && performance.now() > AD_GIFT.at && !S.home && (!adBusyScreen() || ($('coinShop') && !$('adSample')))) return giftModal();
+    if (S.money > AD_LOW) { ADS.armed = true; adCalm = 0; return; }
+    if (!adOn() || !ADS.armed || !adLeft() || performance.now() - ADS.lastPop < 5 * 60e3) return;   // once each time the money drops, never more than every 5 minutes
+    if (adBusyScreen()) { adCalm = 0; return; }
+    if (++adCalm >= 3) adPopup();
+  } catch (e) { }
+}, 1000);
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `#coinShop .coinCard{flex:1 1 130px}.coinCard.adCard{background:linear-gradient(#eafff3,#c9f5da);border-color:#36b86c}.adCard .coinTag{background:#169a4b}
+.giftBar{display:flex;gap:10px;align-items:center;background:#f3ecff;border:2px solid #b99af0;border-radius:14px;padding:8px 12px;margin:0 0 10px;text-align:left}.giftBar>span{font-size:28px}.giftBar>div{flex:1}.giftBar b{font-size:14px;color:#4a2c8f}.giftBar small{display:block;color:#6b5b8c}.giftBar i{display:block;height:7px;border-radius:5px;background:#ddd0f7;margin-top:4px;overflow:hidden}.giftBar u{display:block;height:100%;background:#7b4fd6}
+.adSteps{list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}.adSteps li{background:#f1f5fb;border-radius:10px;padding:7px 10px}.adSteps i{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#169a4b;color:#fff;font:700 13px system-ui;align-items:center;justify-content:center;margin-right:8px}
+#adTour{position:fixed;inset:0;z-index:99990;pointer-events:none}#adTour .ring{position:absolute;border-radius:16px;border:3px solid #ffd23f;box-shadow:0 0 0 4000px rgba(8,14,30,.58);animation:adPulse 1s infinite alternate}@keyframes adPulse{to{border-color:#fff}}
+#adTour .tip{position:absolute;max-width:270px;background:#fff;color:#1c2740;border-radius:12px;padding:10px 12px;font:600 14px/1.35 system-ui;display:flex;gap:10px;align-items:center}#adTour .tip button{pointer-events:auto;border:none;background:#e6ebf4;color:#33415f;border-radius:8px;padding:8px 10px;font:600 12px system-ui}
+#adSample{position:fixed;inset:0;z-index:99995;background:#101828;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:500 15px system-ui}#adSample b{font-size:26px}#adSample>button{position:absolute;right:16px;top:14px;width:44px;height:44px;border-radius:50%;border:none;background:#fff;color:#101828;font:700 18px system-ui}`;
+  document.head.appendChild(st);
+})();
 
 </script>
 </body>
