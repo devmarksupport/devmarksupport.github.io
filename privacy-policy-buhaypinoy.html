@@ -4,16 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buhay Pinoy – Privacy Policy | DevMark</title>
+<link rel="icon" href="devmark-logo.png">
+<meta name="theme-color" content="#000000">
 <style>
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;max-width:760px;margin:0 auto;padding:28px 20px 60px;line-height:1.6;color:#222}
-  h1{color:#0038a8;margin-bottom:4px}h2{color:#ce1126;margin-top:28px;font-size:1.15em}
-  .muted{color:#667}.box{background:#f4f6fb;border-radius:10px;padding:12px 16px}
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--tone:#ffc629;--ontone:#2b1200;--soft:#fff1c4}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:#fff;color:#16181c;font:400 17px/1.65 Archivo,system-ui,sans-serif;overflow-wrap:anywhere}
+.col{width:min(760px,100%);margin-inline:auto;padding-inline:20px}
+.top{background:#000;color:#fff}.top .col{display:flex;align-items:center;gap:12px;min-height:72px}
+.top a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:700;font-stretch:125%;font-size:19px;margin-right:auto;min-height:48px}
+.top a+a{margin:0;font-weight:600;font-stretch:100%;font-size:17px}.top a:hover{text-decoration:underline}
+.top img{width:44px;height:auto;display:block}
+.title{background:var(--tone);color:var(--ontone);padding-block:clamp(40px,8vw,80px)}
+h1{font-size:clamp(30px,6vw,50px);line-height:1.06;font-stretch:125%;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.meta,.muted{font-size:15px}.title .meta,.title .muted{margin-top:18px}
+main{padding-block:clamp(32px,6vw,56px) 72px}
+main>*+*,.box>*+*{margin-top:14px}
+h2{font-size:23px;line-height:1.2;font-stretch:115%;font-weight:700;margin-top:44px!important;scroll-margin-top:20px}
+h3{font-size:18px;font-stretch:112%}
+ul,ol{padding-left:24px}li+li{margin-top:8px}
+a{color:inherit;text-underline-offset:.2em;font-weight:600}
+.box{background:var(--soft);padding:22px clamp(18px,4vw,28px);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+hr{border:0;border-top:2px solid #000;margin-top:44px!important}
+footer{background:#000;color:#b9bcc2;font-size:15px;padding-block:28px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<h1>Privacy Policy – Buhay Pinoy</h1>
-<p class="muted">Developer: DevMark · App: Buhay Pinoy (com.devmark.buhaypinoy) · Effective date: December 22, 2026 (updated for optional rewarded ads)</p>
-
+<header class="top"><div class="col"><a href="index.html"><img src="devmark-mark.webp" width="880" height="621" alt="">DevMark</a><a href="index.html#contact">Contact</a></div></header>
+<div class="title"><div class="col"><h1>Privacy Policy – Buhay Pinoy</h1>
+<p class="muted">Developer: DevMark · App: Buhay Pinoy (com.devmark.buhaypinoy) · Effective date: December 22, 2026 (updated for optional rewarded ads)</p></div></div>
+<main class="col">
 <div class="box"><b>In short:</b> Buhay Pinoy does not ask for your name, email, location, contacts or photos. Your game progress is saved on your phone. If you choose to go online with the Friends feature, a copy of your in-game house and family names is stored on our server (Google Firebase) under an anonymous ID so friends with your Friend Code can visit it. Purchases of premium houses and in-game money are processed by Google Play, not by us. If you choose to watch an optional rewarded ad, Google AdMob shows it and may use your device's advertising ID.</div>
 
 <h2>1. Information we collect</h2>
@@ -65,5 +89,7 @@
 
 <hr>
 <p class="muted"><b>Buod sa Filipino:</b> Hindi kumukuha ang Buhay Pinoy ng personal na impormasyon tulad ng totoong pangalan, email o lokasyon. Sa phone mo naka-save ang laro. Kapag pinindot mo ang "I-share" sa Mga Kaibigan, ina-upload ang kopya ng bahay mo at ang mga pangalan sa laro sa Google Firebase gamit ang anonymous na ID, para mabisita ito ng mga may Friend Code mo. Walang chat at walang public na listahan. Puwede mong ipabura ang online na kopya sa pag-email sa devmarksupport@gmail.com kasama ang Friend Code mo. Ang pagbili ng premium na bahay ay dumadaan sa Google Play. Kung pipiliin mong manood ng ad kapalit ng pera sa laro, ang Google AdMob ang magpapakita nito at puwede nitong gamitin ang advertising ID ng phone mo.</p>
+</main>
+<footer><div class="col">© 2026 DevMark</div></footer>
 </body>
 </html>

@@ -3,46 +3,369 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DevMark — Apps & Games para sa Pinoy</title>
-<meta name="description" content="DevMark makes simple, fun Android apps and games for Filipino youth, including Pinoy Cube Solver 3D.">
-<link rel="icon" href="img/devmark-logo.png">
+<title>DevMark | Apps &amp; games para sa Pinoy</title>
+<meta name="claude:search" content="Website of DevMark, a Filipino maker of Android apps and games. A 3D faceted DM logo opens the page, followed by the life-simulation game Buhay Pinoy with a playable trial, and Pinoy Cube Solver 3D with a cube you can scramble and solve on the page. Black, sunset, yellow and blue sections.">
+<meta name="description" content="DevMark makes simple, fun Android apps and games for Filipino youth, including Buhay Pinoy and Pinoy Cube Solver 3D.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DevMark | Apps &amp; games para sa Pinoy">
+<meta property="og:description" content="Makers of Buhay Pinoy and Pinoy Cube Solver 3D.">
+<meta property="og:url" content="https://devmarksupport.github.io/">
+<meta property="og:image" content="https://devmarksupport.github.io/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="devmark-logo.png">
+<link rel="apple-touch-icon" href="devmark-logo.png">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#000;color:#eaf0f8;line-height:1.6}
-.wrap{max-width:860px;margin:0 auto;padding:0 20px}
-header{padding:56px 0 40px;text-align:center;background:radial-gradient(circle at 50% 30%,#1a2533 0%,#000 60%)}
-header img{width:120px;height:120px;border-radius:26px}
-h1{font-size:34px;margin-top:14px;letter-spacing:.02em}
-.tag{color:#9aa8bb;margin-top:6px}
-h2{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#9aa8bb;margin:36px 0 14px}
-.app{display:flex;gap:18px;align-items:center;padding:18px;border-radius:20px;background:#0f1722;border:1px solid #1e2a3a}
-.app img{width:84px;height:84px;border-radius:20px;flex:none}
-.app h3{font-size:19px}.app p{color:#9aa8bb;font-size:14.5px}
-.links{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
-a.btn{display:inline-block;padding:8px 14px;border-radius:10px;background:#1b2838;color:#5ef0ff;text-decoration:none;font-weight:600;font-size:14px}
-footer{text-align:center;color:#6b7a8f;font-size:13px;padding:50px 0 40px}
-footer a{color:#9aa8bb}
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:dark;--black:#000;--white:#fff;--grey:#b9bcc2;--sun:#ffc629;--bark:#2b1200;--blue:#143a70;--deep:#0b2347;--gut:clamp(20px,5vw,64px);--cut:16px}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--black);color:var(--white);font:400 17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:125%;font-weight:700;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(32px,5vw,60px)}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.2em}
+img,canvas{display:block;max-width:100%}
+.in{width:min(1240px,100%);margin-inline:auto;padding-inline:var(--gut)}
+/* The chamfer on buttons and pictures is the same slice that cuts the DM logo. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 28px;border:0;font:inherit;font-weight:700;font-stretch:112%;text-decoration:none;cursor:pointer;background:var(--b,#fff);color:var(--c,#000);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.btn:hover{background:color-mix(in srgb,var(--b,#fff) 86%,var(--c,#000))}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.btn:focus-visible{outline-offset:-7px}
+.skip{position:absolute;left:-999px;z-index:9;background:#fff;color:#000;padding:12px 18px}.skip:focus{left:12px;top:12px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <img src="img/devmark-logo.png" alt="DevMark logo">
-  <h1>DevMark</h1>
-  <p class="tag">Simple, fun apps &amp; games para sa kabataang Pinoy 🇵🇭</p>
-</header>
-<main class="wrap">
-  <h2>Our apps</h2>
-  <div class="app">
-    <img src="img/pinoy-cube-icon.png" alt="Pinoy Cube Solver 3D icon">
-    <div>
-      <h3>Pinoy Cube Solver 3D</h3>
-      <p>Solve your 2x2 and 3x3 cube step by step in 3D, time your solves, learn the beginner method and make cool patterns.</p>
-      <div class="links"><a class="btn" href="privacy-policy.html">Privacy Policy</a></div>
-    </div>
+<a class="skip" href="#main">Skip to content</a>
+
+<style>
+.top{position:absolute;inset:0 0 auto;z-index:3}
+.top .in{display:flex;align-items:center;gap:clamp(18px,3vw,36px);min-height:76px}
+.top a{text-decoration:none;font-weight:600;padding:12px 0}
+.top a:hover{text-decoration:underline}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;font-stretch:125%;font-weight:700!important;font-size:19px}
+.brand img{width:44px;height:auto}
+@media(max-width:480px){.top .hide{display:none}}
+.hero{position:relative;height:100svh;min-height:600px;max-height:1100px;background:#000;overflow:hidden;display:flex;align-items:flex-end}
+.stage{position:absolute;inset:0;touch-action:pan-y;cursor:grab}
+.stage:active{cursor:grabbing}
+#logo{width:100%;height:100%}
+.flat{position:absolute;left:50%;top:41%;width:min(76vw,900px,84vh);transform:translate(-50%,-50%);pointer-events:none}
+.gl .flat{display:none}
+.hero .in{position:relative;z-index:2;padding-bottom:clamp(32px,6vh,64px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end;pointer-events:none}
+.hero .in a{pointer-events:auto}
+.hero h1{font-size:clamp(30px,4.3vw,54px);max-width:17em}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero .btn{justify-self:start}}
+</style>
+<header class="top"><div class="in">
+  <a class="brand" href="#main"><img src="devmark-mark.webp" width="880" height="621" alt="">DevMark</a>
+  <a class="hide" href="#buhay-pinoy">Buhay Pinoy</a>
+  <a class="hide" href="#cube">Cube Solver</a>
+  <a href="#contact">Contact</a>
+</div></header>
+
+<main id="main">
+<section class="hero" id="hero">
+  <div class="stage"><canvas id="logo" role="img" aria-label="DevMark logo in 3D"></canvas><img class="flat" src="devmark-mark.webp" width="880" height="621" alt=""></div>
+  <div class="in">
+    <h1>Simple, fun apps &amp; games para sa kabataang Pinoy</h1>
+    <a class="btn" href="#buhay-pinoy">See our apps</a>
   </div>
-  <h2>Contact</h2>
-  <p>Questions or feedback? Email us at <a href="mailto:devmarksupport@gmail.com" style="color:#5ef0ff">devmarksupport@gmail.com</a>.</p>
+</section>
+
+<style>
+.scene{position:relative;background:#7d6c9c;overflow:hidden}
+.scene picture img{width:100%;height:clamp(560px,56.25vw,1000px);object-fit:cover;object-position:62% 50%}
+.scene .logo{position:absolute;left:max(var(--gut),calc(50vw - 620px + var(--gut)));top:clamp(28px,5vw,72px);width:clamp(230px,31vw,440px);height:auto;filter:drop-shadow(0 6px 18px rgb(20 8 50/.45))}
+@media(max-width:760px){.scene picture img{height:auto;aspect-ratio:9/11}.scene .logo{left:50%;transform:translateX(-50%);top:14px;width:min(58vw,300px)}}
+.bp{background:var(--sun);color:var(--bark);padding-block:clamp(48px,8vw,104px)}
+.pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px clamp(32px,6vw,96px);align-items:start}
+.pair p{max-width:34em;font-size:clamp(17px,1.5vw,20px)}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:28px}
+.acts a:not(.btn){font-weight:600;padding:10px 0}
+.small{font-size:15px!important;margin-top:16px}
+@media(max-width:820px){.pair{grid-template-columns:minmax(0,1fr)}}
+.shots{display:flex;gap:clamp(14px,2vw,24px);margin-top:clamp(40px,6vw,72px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:max(var(--gut),calc(50vw - 620px + var(--gut)));scroll-padding-inline:max(var(--gut),calc(50vw - 620px + var(--gut)))}
+.shots::-webkit-scrollbar{display:none}
+.shots figure{flex:0 0 min(84vw,780px);scroll-snap-align:start}
+.shots img{width:100%;height:auto;aspect-ratio:2/1}
+.shots figcaption{margin-top:12px;font-weight:600;padding-left:4px}
+.nav2{display:flex;gap:10px;margin-top:22px}
+.nav2 .btn{width:54px;padding:0;--cut:12px}
+</style>
+<section id="buhay-pinoy" aria-labelledby="bp-h">
+  <div class="scene">
+    <picture><source media="(max-width:760px)" srcset="buhay-pinoy-tall.webp" width="900" height="1100"><img src="buhay-pinoy-wide.webp" width="1600" height="900" alt="A family and their dog outside a bahay na bato strung with fiesta banderitas, with a parol by the door and Lola on the balcony"></picture>
+    <img class="logo" src="buhay-pinoy-logo.svg" width="768" height="478" alt="Buhay Pinoy, Life Simulator">
+  </div>
+  <div class="bp">
+    <div class="in pair">
+      <h2 id="bp-h">Build a home. Raise a family. Pay the bills.</h2>
+      <div>
+        <p>Buhay Pinoy is a 3D life simulation set in the barangay. Create your family, pick a house, find a job or open a negosyo, then keep everyone fed and happy, kahit may bagyo at brownout.</p>
+        <div class="acts">
+          <a class="btn" style="--b:#2b1200;--c:#fff" href="https://devmarksupport.github.io/buhaypinoy/">Play the trial</a>
+          <a href="privacy-policy-buhaypinoy.html">Privacy policy</a>
+        </div>
+        <p class="small">Opens in your browser. Best with your phone sideways. For ages 13 and over.</p>
+      </div>
+    </div>
+    <div class="shots" id="shots" tabindex="0" role="region" aria-label="Buhay Pinoy screenshots">
+      <figure><img src="shot-home.webp" width="1280" height="640" loading="lazy" alt="Game view of a furnished bungalow with the family's needs and daily tasks on screen"><figcaption>Run the household, kahit may brownout</figcaption></figure>
+      <figure><img src="shot-family.webp" width="1280" height="640" loading="lazy" alt="Character creator for the Dela Cruz family"><figcaption>Create each member of the family</figcaption></figure>
+      <figure><img src="shot-houses.webp" width="1280" height="640" loading="lazy" alt="Choosing a home: a two-bedroom bungalow, an empty lot, or premium houses"><figcaption>Choose a house, or build on an empty lot</figcaption></figure>
+    </div>
+    <div class="in nav2"><button class="btn" id="prev" style="--b:#2b1200;--c:#fff" aria-label="Previous screenshot"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="M13 3 6 10l7 7"/></svg></button><button class="btn" id="next" style="--b:#2b1200;--c:#fff" aria-label="Next screenshot"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3"><path d="m7 3 7 7-7 7"/></svg></button></div>
+  </div>
+</section>
+
+<style>
+.cube{background:var(--blue);padding-block:clamp(48px,7vw,96px);overflow:hidden}
+.cube .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px clamp(32px,5vw,80px);align-items:center}
+.box{position:relative;aspect-ratio:1;width:100%;max-width:600px;margin-inline:auto}
+.box canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.box canvas:active{cursor:grabbing}
+.rays{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rays line{stroke:#ecc94b;stroke-width:3.4;stroke-linecap:round;transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .4s;transform:translateY(0)}
+.rays.off line{transform:translateY(6px) scaleY(.35);opacity:.35}
+.cube p.lead{margin-top:20px;font-size:clamp(17px,1.5vw,20px);max-width:32em}
+.try{margin-top:30px;padding-top:26px;border-top:2px solid rgb(255 255 255/.22)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px;max-width:400px}
+.faces button{min-height:48px;border:0;background:var(--deep);color:#fff;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
+.faces button:hover{background:#071a37}
+#say{margin-top:16px;min-height:3.1em;font-weight:600}
+.cube .pol{display:inline-block;margin-top:14px;font-weight:600;padding:10px 0}
+@media(max-width:820px){.cube .in{grid-template-columns:minmax(0,1fr)}.box{max-width:440px}}
+</style>
+<section class="cube" id="cube" aria-labelledby="cube-h"><div class="in">
+  <div class="box">
+    <svg class="rays" id="rays" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+    <canvas id="cubegl" role="img" aria-label="A 3 by 3 puzzle cube you can turn"></canvas>
+  </div>
+  <div>
+    <h2 id="cube-h">Pinoy Cube Solver 3D</h2>
+    <p class="lead">Solve your 2×2 and 3×3 cube step by step in 3D, time your solves, learn the beginner method and make cool patterns. It all works offline.</p>
+    <div class="try">
+      <div class="row">
+        <button class="btn" id="mix" style="--b:#ecc94b;--c:#0b2347">Scramble</button>
+        <button class="btn" id="fix">Solve it</button>
+      </div>
+      <div class="faces" id="faces" role="group" aria-label="Turn one side"></div>
+      <p id="say" role="status">Try it here. Drag the cube to look around, or turn a side.</p>
+    </div>
+    <a class="pol" href="privacy-policy.html">Privacy policy</a>
+  </div>
+</div></section>
+
+<style>
+.contact{background:#fff;color:#000;padding-block:clamp(56px,9vw,120px)}
+.contact h2{max-width:14em}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:28px}
+.mail a{font-stretch:112%;font-weight:600;font-size:clamp(19px,3vw,36px);overflow-wrap:anywhere}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:clamp(48px,7vw,88px);padding:0;list-style:none}
+.links a{display:block;padding:20px 0;border-top:2px solid #000;text-decoration:none}
+.links a:hover b{text-decoration:underline}
+.links b{display:block;font-size:18px}.links span{color:#4a4d53;font-size:16px}
+@media(max-width:760px){.links{grid-template-columns:minmax(0,1fr)}}
+.foot{background:#000;padding-block:40px}
+.foot .in{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;color:var(--grey);font-size:15px}
+.foot img{width:72px;height:auto;margin-right:auto}
+</style>
+<section class="contact" id="contact" aria-labelledby="ct-h"><div class="in">
+  <h2 id="ct-h">Questions or feedback? Email us.</h2>
+  <div class="mail"><a href="mailto:devmarksupport@gmail.com">devmarksupport@gmail.com</a><button class="btn" id="copy" style="--b:#000;--c:#fff">Copy email</button></div>
+  <ul class="links">
+    <li><a href="privacy-policy-buhaypinoy.html"><b>Buhay Pinoy privacy</b><span>What the game stores, and where</span></a></li>
+    <li><a href="privacy-policy.html"><b>Cube Solver privacy</b><span>What stays on your phone, and how ads work</span></a></li>
+    <li><a href="privacy-policy-buhaypinoy.html#delete-data"><b>Delete your data</b><span>Remove your Buhay Pinoy online data</span></a></li>
+  </ul>
+</div></section>
 </main>
-<footer>© 2026 DevMark · <a href="privacy-policy.html">Privacy Policy</a></footer>
+<footer class="foot"><div class="in"><img src="devmark-mark.webp" width="880" height="621" alt="DevMark" loading="lazy"><span>© 2026 DevMark</span><span>Philippines</span></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id), calm=matchMedia('(prefers-reduced-motion:reduce)');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), ease=t=>1-Math.pow(1-t,4);
+
+/* ---- small matrix + WebGL helpers (no libraries) ---- */
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o};
+const persp=(f,asp,n,z)=>{const t=1/Math.tan(f/2);return new Float32Array([t/asp,0,0,0,0,t,0,0,0,0,(z+n)/(n-z),-1,0,0,2*z*n/(n-z),0])};
+const move=(x,y,z)=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1]);
+const rot=(ax,t)=>{const c=Math.cos(t),s=Math.sin(t);return new Float32Array(ax===0?[1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1]:ax===1?[c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]:[c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1])};
+function setup(cv,vs,fs){
+  const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true});if(!gl)return null;
+  const p=gl.createProgram();
+  for(const [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(h));return null}gl.attachShader(p,h)}
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;
+  gl.useProgram(p);gl.enable(gl.DEPTH_TEST);
+  const cache={};return {gl,p,u:n=>cache[n]??=gl.getUniformLocation(p,n)};
+}
+function attrs(G,data,list,stride){
+  const {gl,p}=G;gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  let o=0;for(const [n,s] of list){const l=gl.getAttribLocation(p,n);if(l>=0){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,stride*4,o*4)}o+=s}
+}
+function fit(cv,gl){const d=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);return w/h}
+/* draws only while the canvas is on screen */
+function loop(cv,draw){let on=false,id=0;const f=t=>{id=0;if(!on)return;draw(t);id=requestAnimationFrame(f)};const seen=new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on&&!id)id=requestAnimationFrame(f)});seen.observe(cv)}
+
+/* ---- 1. the DM logo as cut 3D pieces ---- */
+function logo(){
+  const cv=$('logo'),H=46,D=70;
+  /* Traced from the logo artwork. Each piece is a set of facets; z=H is the raised ridge. */
+  const cx=703,cy=965.5,arc=(rx,ry,a,b,z,dir)=>{const o=[];for(let i=0;i<=36;i++){const t=(a+(b-a)*i/36)*Math.PI/180;o.push([cx+rx*Math.sin(t),cy+dir*ry*Math.cos(t),z])}return o};
+  const top=[arc(367,382.5,0,77.7,0,-1),arc(297,311,0,74.8,H,-1),arc(224,240,0,70.2,0,-1)];
+  const bot=[arc(224,240,0,83.4,0,1),arc(297,311,0,66.4,H,1),arc(367,382.5,0,56.4,0,1)];
+  const P=[
+    {f:[[[428,583,0],[499,655,H],[499,837,H],[428,895,0]],[[499,655,H],[570,726,0],[570,780,0],[499,837,H]]],
+     s:[[[[428,583,0],...top[0]],[[499,655,H],...top[1]]],[[[499,655,H],...top[1]],[[570,726,0],...top[2]]]]},
+    {f:[[[428,1037,0],[499,1095,H],[499,1277,H],[428,1348,0]],[[499,1095,H],[570,1153,0],[570,1206,0],[499,1277,H]],[bot[1][36],bot[0][36],[1033,1142,0],bot[2][36]]],
+     s:[[[[570,1206,0],...bot[0]],[[499,1277,H],...bot[1]]],[[[499,1277,H],...bot[1]],[[428,1348,0],...bot[2]]]]},
+    {f:[[[413,966,0],[617,800,0],[500,966,H]],[[500,966,H],[617,800,0],[617,881,0],[511,966,30]],[[413,966,0],[500,966,H],[617,1132,0]],[[500,966,H],[511,966,30],[617,1052,0],[617,1132,0]]]},
+    {f:[[[872,966,0],[668,800,0],[785,966,H]],[[785,966,H],[668,800,0],[668,881,0],[773,966,30]],[[872,966,0],[785,966,H],[668,1132,0]],[[785,966,H],[773,966,30],[668,1052,0],[668,1132,0]]]},
+    {f:[[[1386,656,H],[1504,583,0],[1348,583,0],[1107,938,0],[1137,975,0],[1245,872,0]],[[1386,656,H],[1504,583,0],[1504,617,0],[1386,732,0]],[[1386,656,H],[1386,732,0],[1245,872,0]]]},
+    {f:[[[1137,1113,H],[939,931,0],[1041,931,0],[1136,1041,0],[1504,681,0]],[[939,931,0],[1137,1113,H],[1137,1209,0]],[[1137,1113,H],[1504,681,0],[1137,1209,0]]]},
+    {f:[[[1433,864,H],[1504,761,0],[1504,1348,0],[1433,1277,H]],[[1433,864,H],[1433,1277,H],[1362,1348,0],[1362,1045,0]],[[1433,864,H],[1362,1045,0],[1362,967,0]],[[1433,1277,H],[1504,1348,0],[1362,1348,0]]]}
+  ];
+  const X=965,Y=966,S=1/540,data=[],parts=[];
+  const V=v=>[(v[0]-X)*S,(Y-v[1])*S,v[2]*S];
+  const norm=n=>{const l=Math.hypot(...n)||1;return n.map(c=>c/l)};
+  const newell=q=>{const n=[0,0,0];q.forEach((a,i)=>{const b=q[(i+1)%q.length];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1])});const m=norm(n);return m[2]<0?m.map(c=>-c):m};
+  const put=(p,n)=>data.push(...p,...n);
+  for(const pc of P){
+    const start=data.length/6,edges=new Map(),k=v=>v.map(c=>c.toFixed(4)).join();
+    const edge=(a,b,c)=>{const i=[k(a),k(b)].sort().join('|');edges.has(i)?edges.set(i,null):edges.set(i,[a,b,c])};
+    const poly=(q,c)=>q.forEach((a,i)=>edge(a,q[(i+1)%q.length],c));
+    for(const raw of pc.f){const q=raw.map(V),n=newell(q),c=q.reduce((s,v)=>s.map((x,i)=>x+v[i]/q.length),[0,0,0]);poly(q,c);for(let i=1;i<q.length-1;i++){put(q[0],n);put(q[i],n);put(q[i+1],n)}}
+    for(const [ra,rb] of pc.s||[]){const a=ra.map(V),b=rb.map(V),N=[];
+      for(let i=0;i<a.length-1;i++){N.push(newell([a[i],a[i+1],b[i+1],b[i]]));const q=[a[i],a[i+1],b[i+1],b[i]];poly(q,q[0].map((_,j)=>(q[0][j]+q[1][j]+q[2][j]+q[3][j])/4))}
+      const at=i=>norm([0,1,2].map(j=>(N[Math.max(i-1,0)][j]+N[Math.min(i,N.length-1)][j])));
+      for(let i=0;i<a.length-1;i++){const m=at(i),n=at(i+1);put(a[i],m);put(a[i+1],n);put(b[i+1],n);put(a[i],m);put(b[i+1],n);put(b[i],m)}}
+    /* walls: every open edge drops back to give the piece its thickness */
+    for(const e of edges.values())if(e){const [a,b,c]=e,z=-D*S;let n=norm([b[1]-a[1],a[0]-b[0],0]);if(n[0]*(a[0]-c[0])+n[1]*(a[1]-c[1])<0)n=n.map(v=>-v);const a2=[a[0],a[1],z],b2=[b[0],b[1],z];for(const v of [a,b,b2,a,b2,a2])put(v,n)}
+    let x=0,y=0,c=0;for(let i=start;i<data.length/6;i++){x+=data[i*6];y+=data[i*6+1];c++}
+    parts.push({start,count:data.length/6-start,c:[x/c,y/c]});
+  }
+  const G=setup(cv,`attribute vec3 p,n;uniform mat4 pv,m;varying vec3 N,W;varying float Z;void main(){Z=p.z;vec4 w=m*vec4(p,1.);W=w.xyz;N=mat3(m)*n;gl_Position=pv*w;}`,
+`precision highp float;varying vec3 N,W;varying float Z;uniform vec3 eye;uniform vec2 lamp;
+float soft(float v,float a,float b,float s){return smoothstep(a-s,a+s,v)*(1.-smoothstep(b-s,b+s,v));}
+vec3 room(vec3 r){                      /* a photo studio: big key above, two coloured strips, dark floor */
+  vec3 c=mix(vec3(.10),vec3(.46),smoothstep(-.7,.9,r.y));
+  c+=vec3(1.)*soft(r.x+lamp.x,-.62,.30,.16)*smoothstep(.0,.55,r.y+lamp.y)*.75;
+  c+=vec3(1.,.62,.20)*soft(r.x-r.y*.35,.50,.80,.10)*.9;
+  c+=vec3(.35,.55,1.)*soft(r.x-r.y*.25,-.95,-.62,.10)*.5;
+  return c;}
+void main(){vec3 n=normalize(N),v=normalize(eye-W),l=normalize(vec3(-.45+lamp.x,.8+lamp.y,.95));
+  if(dot(n,v)<0.)n=-n;
+  float d=max(dot(n,l),0.),f=pow(1.-max(dot(n,v),0.),4.);
+  vec3 r=reflect(-v,n);
+  vec3 c=vec3(.97)*(.44+.52*d)+room(r)*(.26+.5*f)+vec3(1.)*pow(max(dot(r,l),0.),60.)*.5;
+  float back=smoothstep(-.13,.0,Z);c*=mix(.34,1.,back);
+  c=c/(1.+max(max(c.r,max(c.g,c.b))-.92,0.));
+  gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(.92)),1.);}`);
+  if(!G)return;
+  const {gl,u}=G;attrs(G,data,[['p',3],['n',3]],6);document.documentElement.classList.add('gl');
+  const fly=[[-1.2,.9,1.6,-1.1],[-1,-1.1,.8,1],[-1.7,.1,2.2,-1.6],[.2,.2,2.8,1.5],[1.1,1.3,1.4,1.2],[.3,-1,2.4,-1.3],[1.6,-.8,.7,1]];
+  let tx=0,ty=0,x=0,y=0,drag=null,spin=0,vs=0,t0=0;
+  const stage=cv.parentElement;
+  addEventListener('pointermove',e=>{if(drag){spin+=(e.clientX-drag)*.008;vs=(e.clientX-drag)*.008;drag=e.clientX}else if(e.pointerType==='mouse'){tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1}},{passive:true});
+  stage.addEventListener('pointerdown',e=>{drag=e.clientX||.01});
+  for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>drag=null);
+  loop(cv,t=>{
+    const asp=fit(cv,gl);t0||=t;const s=calm.matches?9:(t-t0)/1000;
+    x+=(tx-x)*.06;y+=(ty-y)*.06;
+    if(!drag){spin+=vs;vs*=.94;const near=Math.round(spin/6.28318)*6.28318;spin+=(near-spin)*.035}
+    const idle=calm.matches?0:Math.sin(s*.55),fov=.62,h=Math.tan(fov/2),
+      /* fit the 2.05-wide mark to the frame, lifted to leave room for the headline */
+      dist=Math.max(1.36/(h*asp),1.32/h*(asp<1?.9:1.06)),lift=dist*h*(asp<.8?.2:.24);
+    const eye=[0,-lift,dist],pv=mul(persp(fov,asp,.1,40),move(0,lift,-dist));
+    const base=mul(rot(1,-.16+x*.38+idle*.2+spin),rot(0,.10+y*.24+(calm.matches?0:Math.cos(s*.4)*.05)));
+    const away=calm.matches?0:clamp(scrollY/Math.max(cv.clientHeight,1),0,1);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(u('pv'),false,pv);gl.uniform3fv(u('eye'),eye);
+    gl.uniform2f(u('lamp'),x*.45+idle*.22,-y*.3);
+    parts.forEach((p,i)=>{
+      const k=1-ease(clamp((s-.05-i*.09)/1.3,0,1))+away*away*.75,f=fly[i],c=p.c;
+      const m=mul(base,mul(move(f[0]*k+c[0],f[1]*k+c[1],f[2]*k),mul(mul(rot(1,f[3]*k*1.6),rot(0,f[3]*k)),move(-c[0],-c[1],0))));
+      gl.uniformMatrix4fv(u('m'),false,m);gl.drawArrays(gl.TRIANGLES,p.start,p.count);
+    });
+  });
+}
+
+/* ---- 2. playable cube ---- */
+function cube(){
+  const cv=$('cubegl'),rays=$('rays'),say=$('say');
+  rays.innerHTML=[...Array(8)].map((_,i)=>`<g transform="rotate(${i*45})"><line x1="0" y1="-94" x2="0" y2="-80"/></g>`).join('');
+  const G=setup(cv,`attribute vec3 p,n,c;attribute vec2 q;uniform mat4 pv,m;varying vec3 N,W,C;varying vec2 Q;void main(){vec4 w=m*vec4(p,1.);W=w.xyz;N=mat3(m)*n;C=c;Q=q;gl_Position=pv*w;}`,
+`precision highp float;varying vec3 N,W,C;varying vec2 Q;uniform vec3 eye;
+void main(){vec3 n=normalize(N),v=normalize(eye-W),l=normalize(vec3(-.35,.9,.75));
+  vec2 a=abs(Q)-vec2(.62);float d=length(max(a,0.))+min(max(a.x,a.y),0.)-.22,w=.022;
+  float s=(1.-smoothstep(-w,w,d))*step(0.,C.r);
+  float rim=smoothstep(-.10,-.02,d)*s;
+  vec3 body=vec3(.035,.09,.18),c=mix(body,C,s);
+  float k=max(dot(n,l),0.);vec3 r=reflect(-v,n);
+  float g=smoothstep(.25,.95,r.y)*.10+pow(max(dot(r,l),0.),24.)*.30;
+  c=c*(.80+.34*k)+g*(s*.9+.25)-rim*.06;
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
+  if(!G){$('mix').disabled=$('fix').disabled=true;say.textContent='Your browser can’t show the 3D cube, but the app will.';return}
+  const {gl,u}=G,R=[.91,.13,.18],O=[1,.48,.06],W=[.96,.97,.99],Y=[1,.83,.12],Gr=[.06,.69,.36],B=[.10,.38,.88],none=[-1,-1,-1];
+  /* one box per cubie; outward sides get a sticker */
+  const data=[],cubies=[];
+  for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){
+    const start=data.length/11;
+    for(const [ax,s,col] of [[0,1,R],[0,-1,O],[1,1,W],[1,-1,Y],[2,1,Gr],[2,-1,B]]){
+      const c=[x,y,z][ax]===s?col:none,n=[0,0,0];n[ax]=s;
+      for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){const v=[0,0,0];v[ax]=s*.492;v[(ax+1)%3]=a*.492;v[(ax+2)%3]=b*.492;data.push(...v,...n,...c,a,b)}
+    }
+    cubies.push({start,m:move(x,y,z)});
+  }
+  attrs(G,data,[['p',3],['n',3],['c',3],['q',2]],11);
+  /* the view turns the green side left and the red side right, like the app icon */
+  const M={U:[1,1,-1],D:[1,-1,1],R:[0,1,-1],L:[0,-1,1],F:[2,1,-1],B:[2,-1,1]};
+  let hist=[],queue=[],cur=null,yaw=-Math.PI/4,pitch=.62,vy=0,drag=null,steps=0,solving=false;
+  const name=([f,q])=>f+(q===2?'2':q===3?'’':''), sides={U:'top',D:'bottom',R:'right',L:'left',F:'front',B:'back'};
+  const add=(h,[f,q])=>{const l=h[h.length-1];if(l&&l[0]===f){const s=(l[1]+q)%4;h.pop();if(s)h.push([f,s])}else h.push([f,q])};
+  const solved=()=>!hist.length&&!cur&&!queue.length;
+  const ui=()=>{const busy=!!(cur||queue.length);$('fix').disabled=busy||!hist.length;$('mix').disabled=busy;rays.classList.toggle('off',!solved())};
+  $('faces').innerHTML=Object.keys(M).map(f=>`<button data-f="${f}" aria-label="Turn the ${sides[f]} side">${f}</button>`).join('');
+  $('faces').onclick=e=>{const f=e.target.dataset.f;if(!f||solving||queue.length>4)return;queue.push([f,1,240]);say.textContent=`${f} turns the ${sides[f]} side clockwise.`;ui()};
+  $('mix').onclick=()=>{let last='';for(let i=0;i<12;i++){let f;do f='UDRLFB'[Math.random()*6|0];while(f===last);last=f;queue.push([f,1+(Math.random()*3|0),110])}say.textContent='Scrambled. Now tap Solve it.';ui()};
+  $('fix').onclick=()=>{queue=hist.map(([f,q])=>[f,4-q,420]).reverse();steps=queue.length;solving=true;ui()};
+  cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY]});
+  addEventListener('pointermove',e=>{if(!drag)return;vy=(e.clientX-drag[0])*.01;yaw+=vy;if(e.pointerType==='mouse')pitch=clamp(pitch+(e.clientY-drag[1])*.008,-1.2,1.2);drag=[e.clientX,e.clientY]},{passive:true});
+  for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>drag=null);
+  const snap=m=>m.map(v=>Math.round(v));
+  ui();
+  loop(cv,t=>{
+    if(!cur&&queue.length){const [f,q,ms]=queue.shift();cur={f,q,ms:calm.matches?1:ms*(q===2?1.4:1),t};if(solving)say.textContent=`Step ${steps-queue.length} of ${steps}: ${name([f,q])}, turn the ${sides[f]} side${q===2?' twice':q===3?' counterclockwise':' clockwise'}.`}
+    let turn=null;
+    if(cur){const [ax,layer,dir]=M[cur.f],k=clamp((t-cur.t)/cur.ms,0,1),q=cur.q===3?-1:cur.q,e=k<.5?2*k*k:1-2*(1-k)**2;
+      const hit=c=>Math.round(c.m[12+ax])===layer;
+      if(k>=1){const r=rot(ax,dir*q*Math.PI/2);cubies.forEach(c=>{if(hit(c))c.m=snap(mul(r,c.m))});add(hist,[cur.f,cur.q]);cur=null;
+        if(!queue.length){if(solving){solving=false;say.textContent='Solved. Scramble it again?'}ui()}}
+      else turn={hit,r:rot(ax,dir*q*e*Math.PI/2)}}
+    if(!drag){yaw+=vy;vy*=.94}
+    const asp=fit(cv,gl),dist=9.9,eye=[0,0,dist],pv=mul(persp(.62,asp,.1,40),move(0,0,-dist)),view=mul(rot(0,pitch),rot(1,yaw));
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(u('pv'),false,pv);gl.uniform3fv(u('eye'),eye);
+    for(const c of cubies){gl.uniformMatrix4fv(u('m'),false,mul(view,turn&&turn.hit(c)?mul(turn.r,c.m):c.m));gl.drawArrays(gl.TRIANGLES,c.start,36)}
+  });
+}
+
+/* ---- 3. screenshots, copy button ---- */
+const shots=$('shots'),go=d=>shots.scrollBy({left:d*(shots.firstElementChild.offsetWidth+20),behavior:calm.matches?'auto':'smooth'});
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+const ends=()=>{$('prev').disabled=shots.scrollLeft<8;$('next').disabled=shots.scrollLeft+shots.clientWidth>shots.scrollWidth-8};
+shots.addEventListener('scroll',ends,{passive:true});addEventListener('resize',ends);ends();
+$('copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('devmarksupport@gmail.com');b.textContent='Copied'}catch{b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy email',2000)};
+
+for(const f of [logo,cube])try{f()}catch(e){console.warn(e)}
+}
+</script>
 </body>
 </html>
